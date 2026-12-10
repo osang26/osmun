@@ -190,11 +190,11 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-bold uppercase tracking-wider text-sky-300">STEP 1</span>
-            <span class="text-xs px-2 py-0.5 rounded bg-white/15 text-white">12.11.(금) 아침</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">STEP 1 · 완료</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-emerald-400/25 text-emerald-100 font-semibold">배정 확정</span>
           </div>
-          <div class="font-bold text-white text-sm sm:text-base">중복 1지망 국가 조정</div>
-          <p class="text-xs text-slate-300 mt-1">1지망 중복 4개국(8팀) 추첨·조정 후 15개국 배정 확정</p>
+          <div class="font-bold text-white text-sm sm:text-base">15개국 배정 확정</div>
+          <p class="text-xs text-slate-200 mt-1">총 15개국(30명) 대사단 국가 배정 완료</p>
         </div>
 
         <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
@@ -218,7 +218,7 @@
         <div class="rounded-xl bg-sky-400/20 backdrop-blur-sm border border-sky-300/40 p-4">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-xs font-bold uppercase tracking-wider text-sky-200">D-DAY</span>
-            <span class="text-xs px-2 py-0.5 rounded bg-sky-400/30 text-white font-semibold">12.15.(화) 19:10</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-sky-400/30 text-white font-semibold">12.14.(월) 19:10</span>
           </div>
           <div class="font-bold text-white text-sm sm:text-base">제6회 OSMUN 본 총회</div>
           <p class="text-xs text-sky-100/90 mt-1">19:10 ~ 22:00 (170분) · 기조연설, 협의체, 결의안 표결</p>
@@ -404,6 +404,23 @@
         <p class="text-slate-600 text-sm sm:text-base mt-1">
           기조연설문과 결의안 토론에서 가장 자주 부딪히는 3가지 쟁점입니다. 배정받은 국가가 어떤 위치에 있는지 먼저 파악해 보세요.
         </p>
+      </div>
+
+      <!-- 확정 15개 참가국 현황 (가나다순 · 클릭 시 연설문 작성기에 국가명 자동 입력) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 mb-0.5">
+              <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+              <span>CONFIRMED DELEGATIONS · 15개국 확정</span>
+            </div>
+            <h3 class="font-bold text-un-navy text-lg">제6회 OSMUN 최종 참가국 (가나다순)</h3>
+          </div>
+          <span class="text-xs text-slate-500">국가 버튼을 누르면 아래 기조연설문 작성기에 국가명이 자동 입력됩니다.</span>
+        </div>
+        <div id="confirmed-countries-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+          <!-- JS로 렌더링 -->
+        </div>
       </div>
 
       <!-- 3대 핵심 쟁점 -->
@@ -860,7 +877,7 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
       <div>
         <div class="font-bold text-white">2026학년도 제6회 OSMUN (오상고등학교 모의 UN 총회)</div>
-        <div class="text-slate-400 mt-0.5">일시: 2026년 12월 15일(화) 19:10 ~ 22:00 · 의제: 플라스틱 오염을 줄이기 위한 국제 협약</div>
+        <div class="text-slate-400 mt-0.5">일시: 2026년 12월 14일(월) 19:10 ~ 22:00 · 의제: 플라스틱 오염을 줄이기 위한 국제 협약</div>
       </div>
       <a href="#top" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors">
         <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
@@ -995,13 +1012,32 @@
         }
       ];
 
-      // 2. 국가 유형별 관점 데이터
+      // 확정 15개국 (가나다순 — 기조연설 순서 참고)
+      const CONFIRMED_COUNTRIES = [
+        { name: '노르웨이', short: '노르웨이', group: 'ambitious' },
+        { name: '대한민국', short: '한국', group: 'industrial' },
+        { name: '르완다', short: '르완다', group: 'ambitious' },
+        { name: '몰디브', short: '몰디브', group: 'island' },
+        { name: '미국', short: '미국', group: 'industrial' },
+        { name: '부탄', short: '부탄', group: 'developing' },
+        { name: '스리랑카', short: '스리랑카', group: 'developing' },
+        { name: '스위스', short: '스위스', group: 'ambitious' },
+        { name: '오스트리아', short: '오스트리아', group: 'ambitious' },
+        { name: '인도네시아', short: '인니', group: 'island' },
+        { name: '중국', short: '중국', group: 'industrial' },
+        { name: '투발루', short: '투발루', group: 'island' },
+        { name: '팔라우', short: '팔라우', group: 'island' },
+        { name: '프랑스', short: '프랑스', group: 'ambitious' },
+        { name: '필리핀', short: '필리핀', group: 'island' }
+      ];
+
+      // 2. 국가 유형별 관점 데이터 (확정 15개국 반영)
       const STANCE_GROUPS = [
         {
           id: 'ambitious',
           label: '강력 규제 선도국',
           badgeClass: 'bg-emerald-50 text-emerald-700',
-          examples: '예: 노르웨이, 프랑스, 르완다, 스위스 등',
+          examples: '참가국: 노르웨이, 프랑스, 스위스, 오스트리아, 르완다',
           position: '플라스틱 원료 생산 감축, 유해 화학물질·일회용품 단계적 퇴출, 법적 구속력이 있는 국제 공통 기준을 강하게 지지합니다.',
           researchQ: '자국이 이미 시행 중인 비닐봉지·일회용품 금지법이나 순환경제 정책 사례는 무엇인가요?'
         },
@@ -1009,25 +1045,25 @@
           id: 'island',
           label: '도서·연안 피해국',
           badgeClass: 'bg-sky-50 text-sky-700',
-          examples: '예: 투발루, 팔라우, 몰디브, 필리핀, 인도네시아 등',
+          examples: '참가국: 몰디브, 투발루, 팔라우, 인도네시아, 필리핀',
           position: '해양 플라스틱 유입과 섬 지역 처리 인프라 부족의 직격탄을 맞고 있어, 강력한 감축 규제와 동시에 피해국 대상 수거·재정 지원을 촉구합니다.',
           researchQ: '해양쓰레기가 자국의 어업·관광·생태계에 미치는 영향과 섬 지역 수거의 현실적 어려움은 무엇인가요?'
         },
         {
           id: 'developing',
-          label: '개발도상국',
+          label: '개발도상국·친환경 소국',
           badgeClass: 'bg-amber-50 text-amber-700',
-          examples: '예: 스리랑카, 케냐, 베트남, 방글라데시 등',
+          examples: '참가국: 스리랑카, 부탄',
           position: '플라스틱 오염 해결에는 공감하지만, 일률적 감축 의무가 경제 발전을 위축시키지 않도록 선진국의 기술 이전·기금 지원·단계적 이행을 요구합니다.',
           researchQ: '선진국 폐기물 유입 문제나 국내 재활용 시설 부족을 해결하기 위해 국제사회에 어떤 지원을 요청할까요?'
         },
         {
           id: 'industrial',
-          label: '산업·제조 중심국',
+          label: '주요 산업·생산국',
           badgeClass: 'bg-indigo-50 text-indigo-700',
-          examples: '예: 대한민국, 일본, 독일, 캐나다 등',
-          position: '환경 보호와 산업 지속가능성 사이의 균형을 중시합니다. 급격한 생산 제한보다는 재활용 기술 고도화, 에코디자인, 친환경 대체소재 전환을 강조합니다.',
-          researchQ: '자국의 재활용률, 생산자책임재활용제도(EPR), 친환경 소재 기술 강점을 협약안에 어떻게 반영할까요?'
+          examples: '참가국: 미국, 중국, 대한민국',
+          position: '환경 보호와 산업 지속가능성 사이의 균형을 중시합니다. 급격한 원료 생산 제한보다는 재활용 기술 고도화, 에코디자인, 친환경 대체소재 전환을 강조합니다.',
+          researchQ: '자국의 산업 규모, 재활용률, 생산자책임재활용제도(EPR), 대체소재 기술 강점을 협약안에 어떻게 반영할까요?'
         }
       ];
 
@@ -1208,7 +1244,7 @@
           g.style.transform = 'translate(' + SIM_SEATS[i][0] + 'px, ' + SIM_SEATS[i][1] + 'px)';
 
           const circle = document.createElementNS(ns, 'circle');
-          circle.setAttribute('r', '15');
+          circle.setAttribute('r', '18');
           circle.setAttribute('fill', '#FFFFFF');
           circle.setAttribute('stroke', '#1B365D');
           circle.setAttribute('stroke-width', '2');
@@ -1219,10 +1255,10 @@
           txt.setAttribute('y', '4');
           txt.setAttribute('text-anchor', 'middle');
           txt.setAttribute('fill', '#0F294A');
-          txt.setAttribute('font-size', '9.5');
+          txt.setAttribute('font-size', '8');
           txt.setAttribute('font-weight', '700');
           txt.setAttribute('class', 'del-label');
-          txt.textContent = (i + 1) + '국';
+          txt.textContent = CONFIRMED_COUNTRIES[i] ? CONFIRMED_COUNTRIES[i].short : ((i + 1) + '국');
           g.appendChild(txt);
 
           const placard = document.createElementNS(ns, 'g');
@@ -1230,14 +1266,14 @@
           placard.setAttribute('opacity', '0');
           const pRect = document.createElementNS(ns, 'rect');
           pRect.setAttribute('x', '-14');
-          pRect.setAttribute('y', '-31');
+          pRect.setAttribute('y', '-34');
           pRect.setAttribute('width', '28');
           pRect.setAttribute('height', '14');
           pRect.setAttribute('rx', '4');
           pRect.setAttribute('fill', '#10B981');
           pRect.setAttribute('class', 'del-placard-bg');
           const pTxt = document.createElementNS(ns, 'text');
-          pTxt.setAttribute('y', '-21');
+          pTxt.setAttribute('y', '-24');
           pTxt.setAttribute('text-anchor', 'middle');
           pTxt.setAttribute('fill', '#FFFFFF');
           pTxt.setAttribute('font-size', '8.5');
@@ -1861,7 +1897,36 @@
         });
       }
 
+      // 확정 15개국 배지 렌더링 (클릭 시 작성 도우미 국가명 자동 입력)
+      function renderConfirmedCountries() {
+        const grid = document.getElementById('confirmed-countries-grid');
+        if (!grid) return;
+        grid.innerHTML = CONFIRMED_COUNTRIES.map(function (c, idx) {
+          return (
+            '<button type="button" data-country="' + c.name + '" ' +
+            'class="country-pick-btn flex items-center justify-between gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-sky-50 hover:border-un-blue/60 text-left transition-colors">' +
+              '<span class="text-xs sm:text-sm font-bold text-un-navy truncate">' + c.name + '</span>' +
+              '<span class="text-[10px] font-semibold text-slate-400 shrink-0">' + (idx + 1) + '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        grid.querySelectorAll('.country-pick-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const name = btn.getAttribute('data-country');
+            if (countryInput) {
+              countryInput.value = name;
+              updateSpeechStats();
+            }
+            const builderEl = document.getElementById('builder');
+            if (builderEl) builderEl.scrollIntoView({ behavior: 'smooth' });
+            showToast(name + ' 대표단으로 국가명이 입력되었습니다.');
+          });
+        });
+      }
+
       // 초기 렌더링
+      renderConfirmedCountries();
       renderFlow();
       renderStances();
       loadDraft();
