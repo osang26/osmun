@@ -54,6 +54,56 @@
       from { opacity: 0; transform: translate(-50%, 16px); }
       to { opacity: 1; transform: translate(-50%, 0); }
     }
+    .sim-node {
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+    .sim-fade {
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    @keyframes simPulseRing {
+      0% { transform: scale(0.85); opacity: 0.85; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .sim-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: simPulseRing 1.7s ease-out infinite;
+    }
+    @keyframes simFloatDoc {
+      0% { transform: translate(0px, 0px); opacity: 0; }
+      15% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translate(110px, -110px); opacity: 0; }
+    }
+    .sim-doc-fly {
+      animation: simFloatDoc 2.4s ease-in-out infinite;
+    }
+    @keyframes simGavelTap {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(-24deg); }
+      55% { transform: rotate(8deg); }
+      75% { transform: rotate(-14deg); }
+    }
+    .sim-gavel {
+      transform-box: fill-box;
+      transform-origin: 80% 80%;
+      animation: simGavelTap 1.6s ease-in-out infinite;
+    }
+    @keyframes simTimerFill {
+      0% { width: 12px; }
+      85% { width: 220px; }
+      100% { width: 220px; }
+    }
+    .sim-timer-bar {
+      animation: simTimerFill 3.8s linear infinite;
+    }
+    @keyframes simPopIn {
+      0% { transform: translateY(6px); opacity: 0; }
+      100% { transform: translateY(0px); opacity: 1; }
+    }
+    .sim-pop {
+      animation: simPopIn 0.45s ease-out forwards;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-sky-200 selection:text-un-navy">
@@ -204,6 +254,131 @@
       <!-- 6단계 버튼 그리드 -->
       <div id="flow-tabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-5" role="tablist" aria-label="총회 진행 단계">
         <!-- JS로 렌더링 -->
+      </div>
+
+      <!-- 인터랙티브 회의장 애니메이션 시뮬레이터 -->
+      <div id="stage-sim" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-5">
+        <div class="px-4 sm:px-5 py-3 bg-un-navy text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-400/20 border border-sky-300/40 text-sky-200 text-xs font-bold">
+              <span class="w-2 h-2 rounded-full bg-sky-300 animate-pulse"></span>
+              <span>회의장 시뮬레이션</span>
+            </span>
+            <span id="sim-stage-label" class="text-xs sm:text-sm font-semibold text-white">1단계 · 개회 및 의장 개회사</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="sim-play-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-un-blue hover:bg-sky-500 text-white text-xs font-bold transition-colors">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+              <span id="sim-play-label">전체 자동 재생</span>
+            </button>
+            <button id="sim-restart-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-medium transition-colors">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>처음부터</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 sm:p-5 bg-gradient-to-b from-slate-50 to-white">
+          <div class="w-full max-w-3xl mx-auto">
+            <svg id="sim-svg" viewBox="0 0 720 350" class="w-full h-auto rounded-xl border border-slate-200/80 bg-[#F8FBFF]" role="img" aria-label="제6회 OSMUN 총회 진행 애니메이션">
+              <!-- 배경 격자/회의장 영역 -->
+              <rect x="0" y="0" width="720" height="350" fill="#F8FBFF" rx="12" />
+              <rect x="24" y="10" width="672" height="118" rx="10" fill="#EEF4FA" stroke="#D8E4F0" stroke-width="1" />
+
+              <!-- 대형 스크린 -->
+              <rect x="200" y="16" width="320" height="52" rx="8" fill="#0F294A" />
+              <text id="sim-screen-title" x="360" y="38" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">제6회 OSMUN 총회 개회</text>
+              <text id="sim-screen-sub" x="360" y="56" text-anchor="middle" fill="#7DD3FC" font-size="10.5" font-weight="500">의제: 플라스틱 오염을 줄이기 위한 국제 협약</text>
+
+              <!-- 단계별 스크린 오버레이 (타이머 바 / 표결 바) -->
+              <g id="sim-screen-timer" opacity="0" class="sim-fade">
+                <rect x="250" y="51" width="220" height="7" rx="3.5" fill="#1E3A5F" />
+                <rect x="250" y="51" width="120" height="7" rx="3.5" fill="#38BDF8" class="sim-timer-bar" />
+              </g>
+              <g id="sim-screen-vote" opacity="0" class="sim-fade">
+                <rect x="235" y="49" width="250" height="10" rx="5" fill="#334155" />
+                <rect x="235" y="49" width="183" height="10" rx="5" fill="#10B981" />
+                <rect x="418" y="49" width="33" height="10" fill="#EF4444" />
+                <rect x="451" y="49" width="34" height="10" rx="5" fill="#94A3B8" />
+              </g>
+
+              <!-- 사회자석 (박지원) -->
+              <g id="sim-host">
+                <rect x="64" y="78" width="112" height="36" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+                <circle id="sim-host-pulse" cx="120" cy="96" r="18" fill="none" stroke="#009EDB" stroke-width="2.5" opacity="0" />
+                <text x="120" y="94" text-anchor="middle" fill="#0F294A" font-size="11" font-weight="700">사회자</text>
+                <text x="120" y="108" text-anchor="middle" fill="#64748B" font-size="9.5">박지원</text>
+              </g>
+
+              <!-- 의장석 (박시연) -->
+              <g id="sim-chair">
+                <rect x="286" y="76" width="148" height="40" rx="8" fill="#1B365D" />
+                <circle id="sim-chair-pulse" cx="360" cy="96" r="22" fill="none" stroke="#38BDF8" stroke-width="2.5" opacity="0" />
+                <text x="360" y="94" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">의장석 (박시연)</text>
+                <text x="360" y="109" text-anchor="middle" fill="#BAE6FD" font-size="9.5">회의 진행 · 지명 · 의사봉</text>
+                <!-- 의사봉 아이콘 -->
+                <g id="sim-gavel-icon" opacity="0" class="sim-fade">
+                  <g class="sim-gavel">
+                    <rect x="408" y="64" width="16" height="8" rx="2" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1" />
+                    <line x1="416" y1="72" x2="428" y2="84" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
+                  </g>
+                </g>
+              </g>
+
+              <!-- 사무국 (타임키퍼·결의안 수합) -->
+              <g id="sim-sec">
+                <rect x="544" y="78" width="112" height="36" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+                <circle id="sim-sec-pulse" cx="600" cy="96" r="18" fill="none" stroke="#10B981" stroke-width="2.5" opacity="0" />
+                <text x="600" y="94" text-anchor="middle" fill="#0F294A" font-size="11" font-weight="700">사무국</text>
+                <text id="sim-sec-sub" x="600" y="108" text-anchor="middle" fill="#64748B" font-size="9.5">진행 · 타임키퍼</text>
+              </g>
+
+              <!-- 발언대(연단) -->
+              <g id="sim-podium" opacity="0.55" class="sim-fade">
+                <rect x="322" y="136" width="76" height="24" rx="6" fill="#E0F2FE" stroke="#009EDB" stroke-width="1.5" stroke-dasharray="4 2" />
+                <text x="360" y="152" text-anchor="middle" fill="#0369A1" font-size="10" font-weight="700">발언대(연단)</text>
+              </g>
+
+              <!-- 비공식 회의 협의체 원형 존 (3단계에서만 표시) -->
+              <g id="sim-caucus-zones" opacity="0" class="sim-fade">
+                <circle cx="155" cy="242" r="70" fill="#E0F2FE" fill-opacity="0.55" stroke="#0284C7" stroke-width="1.5" stroke-dasharray="5 4" />
+                <text x="155" y="188" text-anchor="middle" fill="#0369A1" font-size="10.5" font-weight="700">협의체 A (감축 중심)</text>
+
+                <circle cx="360" cy="242" r="70" fill="#DCFCE7" fill-opacity="0.55" stroke="#059669" stroke-width="1.5" stroke-dasharray="5 4" />
+                <text x="360" y="188" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="700">협의체 B (해양·지원)</text>
+
+                <circle cx="565" cy="242" r="70" fill="#FEF3C7" fill-opacity="0.55" stroke="#D97706" stroke-width="1.5" stroke-dasharray="5 4" />
+                <text x="565" y="188" text-anchor="middle" fill="#B45309" font-size="10.5" font-weight="700">협의체 C (재활용·균형)</text>
+
+                <!-- 결의안 제출 날아가는 문서 아이콘 -->
+                <g class="sim-doc-fly">
+                  <rect x="470" y="190" width="24" height="30" rx="4" fill="#FFFFFF" stroke="#059669" stroke-width="2" />
+                  <line x1="475" y1="199" x2="489" y2="199" stroke="#059669" stroke-width="1.8" />
+                  <line x1="475" y1="205" x2="489" y2="205" stroke="#059669" stroke-width="1.8" />
+                  <line x1="475" y1="211" x2="485" y2="211" stroke="#059669" stroke-width="1.8" />
+                </g>
+              </g>
+
+              <!-- 4단계 의장 지명선 & 토론 연결선 -->
+              <g id="sim-debate-lines" opacity="0" class="sim-fade">
+                <line x1="360" y1="116" x2="250" y2="215" stroke="#10B981" stroke-width="2" stroke-dasharray="5 4" />
+                <line x1="360" y1="116" x2="470" y2="265" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 4" />
+              </g>
+
+              <!-- 15개국 대표단 노드 (JS로 생성 및 좌표 애니메이션) -->
+              <g id="sim-delegates-layer"></g>
+
+              <!-- 동적 말풍선 / 현장 캡션 오버레이 -->
+              <g id="sim-overlay-layer"></g>
+            </svg>
+          </div>
+          <div class="max-w-3xl mx-auto mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+            <p id="sim-caption" class="text-slate-700 font-medium">
+              사회자(박지원)의 개회 안내와 의장(박시연)의 개회사로 15개국 대표단이 함께하는 총회가 시작됩니다.
+            </p>
+            <span id="sim-autoplay-note" class="text-[11px] text-slate-400 shrink-0">단계 버튼을 눌러 직접 이동할 수 있습니다</span>
+          </div>
+        </div>
       </div>
 
       <!-- 선택된 단계 상세 카드 -->
@@ -874,6 +1049,27 @@
         { id: 'chk-6', title: '3분 발표 리허설 및 당일 준비물 챙기기', desc: '2인 1조 파트 분담 연습, 인쇄본·필기구 지참하기' }
       ];
 
+      // 15개국 시뮬레이션 좌표 및 애니메이션 데이터
+      const SIM_SEATS = [
+        [140, 200], [250, 200], [360, 200], [470, 200], [580, 200],
+        [140, 255], [250, 255], [360, 255], [470, 255], [580, 255],
+        [140, 310], [250, 310], [360, 310], [470, 310], [580, 310]
+      ];
+      const SIM_CAUCUS = [
+        [120, 224], [190, 224], [108, 266], [155, 286], [200, 266],
+        [325, 224], [395, 224], [313, 266], [360, 286], [405, 266],
+        [530, 224], [600, 224], [518, 266], [565, 286], [610, 266]
+      ];
+      const SIM_PHOTO = [
+        [130, 225], [195, 215], [260, 208], [327, 204], [393, 204], [460, 208], [525, 215], [590, 225],
+        [165, 268], [230, 260], [295, 255], [360, 253], [425, 255], [490, 260], [555, 268]
+      ];
+      const SIM_VOTES = [
+        'yes','yes','yes','yes','yes','yes','yes','yes','yes','yes','yes',
+        'no','no','abs','abs'
+      ];
+      let simAutoTimer = null;
+
       // 상태 변수
       let currentStep = 1;
       let currentStance = 'all';
@@ -984,6 +1180,7 @@
 
         tabsEl.querySelectorAll('.flow-tab-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
+            stopSimAuto();
             currentStep = Number(btn.getAttribute('data-step'));
             renderFlow();
           });
@@ -995,17 +1192,292 @@
         if (nextBtn) nextBtn.disabled = currentStep >= FLOW_STEPS.length;
         if (prevBtn) prevBtn.classList.toggle('opacity-40', currentStep <= 1);
         if (nextBtn) nextBtn.classList.toggle('opacity-40', currentStep >= FLOW_STEPS.length);
+
+        renderStageSim();
+      }
+
+      // 회의장 SVG 시뮬레이션 초기화 & 렌더링
+      function initSimDelegates() {
+        const layer = document.getElementById('sim-delegates-layer');
+        if (!layer || layer.children.length > 0) return;
+        const ns = 'http://www.w3.org/2000/svg';
+        for (let i = 0; i < 15; i++) {
+          const g = document.createElementNS(ns, 'g');
+          g.setAttribute('id', 'sim-del-' + i);
+          g.setAttribute('class', 'sim-node');
+          g.style.transform = 'translate(' + SIM_SEATS[i][0] + 'px, ' + SIM_SEATS[i][1] + 'px)';
+
+          const circle = document.createElementNS(ns, 'circle');
+          circle.setAttribute('r', '15');
+          circle.setAttribute('fill', '#FFFFFF');
+          circle.setAttribute('stroke', '#1B365D');
+          circle.setAttribute('stroke-width', '2');
+          circle.setAttribute('class', 'del-circle');
+          g.appendChild(circle);
+
+          const txt = document.createElementNS(ns, 'text');
+          txt.setAttribute('y', '4');
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('fill', '#0F294A');
+          txt.setAttribute('font-size', '9.5');
+          txt.setAttribute('font-weight', '700');
+          txt.setAttribute('class', 'del-label');
+          txt.textContent = (i + 1) + '국';
+          g.appendChild(txt);
+
+          const placard = document.createElementNS(ns, 'g');
+          placard.setAttribute('class', 'del-placard sim-fade');
+          placard.setAttribute('opacity', '0');
+          const pRect = document.createElementNS(ns, 'rect');
+          pRect.setAttribute('x', '-14');
+          pRect.setAttribute('y', '-31');
+          pRect.setAttribute('width', '28');
+          pRect.setAttribute('height', '14');
+          pRect.setAttribute('rx', '4');
+          pRect.setAttribute('fill', '#10B981');
+          pRect.setAttribute('class', 'del-placard-bg');
+          const pTxt = document.createElementNS(ns, 'text');
+          pTxt.setAttribute('y', '-21');
+          pTxt.setAttribute('text-anchor', 'middle');
+          pTxt.setAttribute('fill', '#FFFFFF');
+          pTxt.setAttribute('font-size', '8.5');
+          pTxt.setAttribute('font-weight', '700');
+          pTxt.setAttribute('class', 'del-placard-txt');
+          pTxt.textContent = '찬성';
+          placard.appendChild(pRect);
+          placard.appendChild(pTxt);
+          g.appendChild(placard);
+
+          layer.appendChild(g);
+        }
+      }
+
+      function setAttrOpacity(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('opacity', String(val));
+      }
+
+      function renderStageSim() {
+        initSimDelegates();
+        const labelEl = document.getElementById('sim-stage-label');
+        const screenTitle = document.getElementById('sim-screen-title');
+        const screenSub = document.getElementById('sim-screen-sub');
+        const secSub = document.getElementById('sim-sec-sub');
+        const captionEl = document.getElementById('sim-caption');
+        const overlay = document.getElementById('sim-overlay-layer');
+        const hostPulse = document.getElementById('sim-host-pulse');
+        const chairPulse = document.getElementById('sim-chair-pulse');
+        const secPulse = document.getElementById('sim-sec-pulse');
+
+        const stepMeta = FLOW_STEPS.find(function (s) { return s.step === currentStep; }) || FLOW_STEPS[0];
+        if (labelEl) labelEl.textContent = currentStep + '단계 · ' + stepMeta.shortTitle;
+
+        // 기본 상태 리셋
+        setAttrOpacity('sim-screen-timer', 0);
+        setAttrOpacity('sim-screen-vote', 0);
+        setAttrOpacity('sim-gavel-icon', 0);
+        setAttrOpacity('sim-caucus-zones', 0);
+        setAttrOpacity('sim-debate-lines', 0);
+        setAttrOpacity('sim-podium', 0.45);
+        [hostPulse, chairPulse, secPulse].forEach(function (p) {
+          if (p) { p.setAttribute('opacity', '0'); p.classList.remove('sim-pulse'); }
+        });
+        if (secSub) secSub.textContent = '진행 · 타임키퍼';
+        if (overlay) overlay.innerHTML = '';
+
+        // 15개국 노드 위치 및 스타일 업데이트
+        for (let i = 0; i < 15; i++) {
+          const g = document.getElementById('sim-del-' + i);
+          if (!g) continue;
+          const circle = g.querySelector('.del-circle');
+          const lbl = g.querySelector('.del-label');
+          const placard = g.querySelector('.del-placard');
+          const pBg = g.querySelector('.del-placard-bg');
+          const pTxt = g.querySelector('.del-placard-txt');
+
+          let x = SIM_SEATS[i][0];
+          let y = SIM_SEATS[i][1];
+          let fill = '#FFFFFF';
+          let stroke = '#1B365D';
+          let txtColor = '#0F294A';
+          let showPlacard = false;
+          let pColor = '#10B981';
+          let pText = '';
+
+          if (currentStep === 2 && i === 0) {
+            x = 360; y = 148;
+            fill = '#009EDB'; stroke = '#0369A1'; txtColor = '#FFFFFF';
+          } else if (currentStep === 3) {
+            x = SIM_CAUCUS[i][0]; y = SIM_CAUCUS[i][1];
+            if (i < 5) { fill = '#E0F2FE'; stroke = '#0284C7'; }
+            else if (i < 10) { fill = '#DCFCE7'; stroke = '#059669'; }
+            else { fill = '#FEF3C7'; stroke = '#D97706'; }
+          } else if (currentStep === 4) {
+            if (i === 1) {
+              fill = '#10B981'; stroke = '#047857'; txtColor = '#FFFFFF';
+              showPlacard = true; pColor = '#059669'; pText = '찬성';
+            } else if (i === 8) {
+              fill = '#F59E0B'; stroke = '#B45309'; txtColor = '#FFFFFF';
+              showPlacard = true; pColor = '#D97706'; pText = '질의';
+            }
+          } else if (currentStep === 5) {
+            const v = SIM_VOTES[i];
+            showPlacard = true;
+            if (v === 'yes') { pColor = '#10B981'; pText = '찬성'; fill = '#ECFDF5'; stroke = '#059669'; }
+            else if (v === 'no') { pColor = '#EF4444'; pText = '반대'; fill = '#FEF2F2'; stroke = '#DC2626'; }
+            else { pColor = '#64748B'; pText = '기권'; fill = '#F1F5F9'; stroke = '#64748B'; }
+          } else if (currentStep === 6) {
+            x = SIM_PHOTO[i][0]; y = SIM_PHOTO[i][1];
+            fill = '#E0F2FE'; stroke = '#009EDB';
+          }
+
+          g.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+          if (circle) { circle.setAttribute('fill', fill); circle.setAttribute('stroke', stroke); }
+          if (lbl) lbl.setAttribute('fill', txtColor);
+          if (placard) placard.setAttribute('opacity', showPlacard ? '1' : '0');
+          if (pBg && showPlacard) pBg.setAttribute('fill', pColor);
+          if (pTxt && showPlacard) pTxt.textContent = pText;
+        }
+
+        // 단계별 스크린 & 오버레이 연출
+        if (currentStep === 1) {
+          if (screenTitle) screenTitle.textContent = '제6회 OSMUN 총회 개회';
+          if (screenSub) screenSub.textContent = '의제: 플라스틱 오염을 줄이기 위한 국제 협약';
+          setAttrOpacity('sim-gavel-icon', 1);
+          if (hostPulse) { hostPulse.setAttribute('opacity', '1'); hostPulse.classList.add('sim-pulse'); }
+          if (chairPulse) { chairPulse.setAttribute('opacity', '1'); chairPulse.classList.add('sim-pulse'); }
+          if (overlay) {
+            overlay.innerHTML =
+              '<g class="sim-pop">' +
+                '<rect x="210" y="132" width="300" height="30" rx="15" fill="#0F294A" />' +
+                '<text x="360" y="151" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="600">“지금부터 제6회 OSMUN 총회를 개회합니다!”</text>' +
+              '</g>';
+          }
+          if (captionEl) captionEl.textContent = '사회자(박지원)의 개회 안내와 의장(박시연)의 개회사로 15개국 대표단이 함께하는 총회가 시작됩니다.';
+        } else if (currentStep === 2) {
+          if (screenTitle) screenTitle.textContent = '공식 회의 · 각국 대표 기조연설 (3분)';
+          if (screenSub) screenSub.textContent = '';
+          setAttrOpacity('sim-screen-timer', 1);
+          setAttrOpacity('sim-podium', 1);
+          if (secPulse) { secPulse.setAttribute('opacity', '1'); secPulse.classList.add('sim-pulse'); }
+          if (secSub) secSub.textContent = '30초 전 팻말 안내';
+          if (overlay) {
+            overlay.innerHTML =
+              '<circle cx="360" cy="148" r="20" fill="none" stroke="#009EDB" stroke-width="2" class="sim-pulse" />' +
+              '<g class="sim-pop">' +
+                '<rect x="408" y="132" width="232" height="28" rx="14" fill="#0369A1" />' +
+                '<text x="524" y="150" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="600">“본국은 전 주기 규제를 제안합니다”</text>' +
+              '</g>';
+          }
+          if (captionEl) captionEl.textContent = '15개국 대표단이 순서대로 발언대에 나와 3분간 자국 입장을 발표하고, 사무국이 남은 시간을 안내합니다.';
+        } else if (currentStep === 3) {
+          if (screenTitle) screenTitle.textContent = '비공식 회의 · 협의체 구성 및 결의안 작성';
+          if (screenSub) screenSub.textContent = '자유 이동 토의 후 21:10까지 사무국 제출';
+          setAttrOpacity('sim-caucus-zones', 1);
+          setAttrOpacity('sim-podium', 0.15);
+          if (secPulse) { secPulse.setAttribute('opacity', '1'); secPulse.classList.add('sim-pulse'); }
+          if (secSub) secSub.textContent = '결의안 수합 중';
+          if (captionEl) captionEl.textContent = '좌석에서 일어나 입장이 비슷한 국가끼리 3~4개 협의체로 모여 결의안을 작성하고 사무국에 제출합니다.';
+        } else if (currentStep === 4) {
+          if (screenTitle) screenTitle.textContent = '결의안 1호 상정 · 질의응답 및 찬반 토론';
+          if (screenSub) screenSub.textContent = '발제 2분 + 국가 팻말 들어 발언 신청';
+          setAttrOpacity('sim-debate-lines', 1);
+          if (chairPulse) { chairPulse.setAttribute('opacity', '1'); chairPulse.classList.add('sim-pulse'); }
+          if (overlay) {
+            overlay.innerHTML =
+              '<g class="sim-pop">' +
+                '<rect x="64" y="132" width="208" height="28" rx="14" fill="#059669" />' +
+                '<text x="168" y="150" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="600">“찬성: 개도국 기금 조항에 동의합니다”</text>' +
+                '<rect x="448" y="132" width="212" height="28" rx="14" fill="#D97706" />' +
+                '<text x="554" y="150" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="600">“질의: 2030년 감축 시한이 가능한가요?”</text>' +
+              '</g>';
+          }
+          if (captionEl) captionEl.textContent = '스크린에 띄워진 결의안을 보며 각국이 팻말을 들어 의장의 지명을 받아 질의와 찬반 토론을 진행합니다.';
+        } else if (currentStep === 5) {
+          if (screenTitle) screenTitle.textContent = '최종 표결 · 찬성 11 · 반대 2 · 기권 2 (채택!)';
+          if (screenSub) screenSub.textContent = '';
+          setAttrOpacity('sim-screen-vote', 1);
+          setAttrOpacity('sim-gavel-icon', 1);
+          if (secPulse) { secPulse.setAttribute('opacity', '1'); secPulse.classList.add('sim-pulse'); }
+          if (secSub) secSub.textContent = '좌·우 교차 집계';
+          if (overlay) {
+            overlay.innerHTML =
+              '<g class="sim-pop">' +
+                '<rect x="242" y="132" width="236" height="28" rx="14" fill="#059669" />' +
+                '<text x="360" y="150" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">출석 과반수 찬성 → 결의안 공식 채택!</text>' +
+              '</g>';
+          }
+          if (captionEl) captionEl.textContent = '결의안별로 찬성·반대·기권 팻말을 들어 표결하며, 출석 국가 과반수 찬성을 얻으면 최종 채택됩니다.';
+        } else if (currentStep === 6) {
+          if (screenTitle) screenTitle.textContent = '제6회 OSMUN 총회 폐회 · 단체 기념촬영';
+          if (screenSub) screenSub.textContent = '의사봉 3타 폐회 선언 · 수고하셨습니다!';
+          setAttrOpacity('sim-gavel-icon', 1);
+          setAttrOpacity('sim-podium', 0.15);
+          if (chairPulse) { chairPulse.setAttribute('opacity', '1'); chairPulse.classList.add('sim-pulse'); }
+          if (overlay) {
+            overlay.innerHTML =
+              '<g class="sim-pop">' +
+                '<rect x="235" y="132" width="250" height="30" rx="15" fill="#1B365D" />' +
+                '<text x="360" y="151" text-anchor="middle" fill="#FDE68A" font-size="11.5" font-weight="700">폐회 선언 (의사봉 3타) · 기념촬영</text>' +
+              '</g>';
+          }
+          if (captionEl) captionEl.textContent = '의장 폐회사로 총회를 공식 마무리하고, 15개국 대표단과 운영진이 무대 앞에 모여 기념촬영을 진행합니다.';
+        }
+      }
+
+      // 자동 재생 컨트롤러
+      function updateSimPlayUI() {
+        const playLabel = document.getElementById('sim-play-label');
+        const noteEl = document.getElementById('sim-autoplay-note');
+        const isPlaying = Boolean(simAutoTimer);
+        if (playLabel) playLabel.textContent = isPlaying ? '일시정지' : '전체 자동 재생';
+        if (noteEl) noteEl.textContent = isPlaying ? '4초마다 다음 단계로 자동 이동 중...' : '단계 버튼을 눌러 직접 이동할 수 있습니다';
+      }
+
+      function stopSimAuto() {
+        if (simAutoTimer) {
+          clearInterval(simAutoTimer);
+          simAutoTimer = null;
+        }
+        updateSimPlayUI();
+      }
+
+      function startSimAuto() {
+        stopSimAuto();
+        simAutoTimer = setInterval(function () {
+          currentStep = currentStep < FLOW_STEPS.length ? currentStep + 1 : 1;
+          renderFlow();
+        }, 4000);
+        updateSimPlayUI();
+      }
+
+      const simPlayBtn = document.getElementById('sim-play-btn');
+      const simRestartBtn = document.getElementById('sim-restart-btn');
+      if (simPlayBtn) {
+        simPlayBtn.addEventListener('click', function () {
+          if (simAutoTimer) stopSimAuto();
+          else startSimAuto();
+        });
+      }
+      if (simRestartBtn) {
+        simRestartBtn.addEventListener('click', function () {
+          currentStep = 1;
+          renderFlow();
+          startSimAuto();
+        });
       }
 
       const prevStepBtn = document.getElementById('prev-step-btn');
       const nextStepBtn = document.getElementById('next-step-btn');
       if (prevStepBtn) {
         prevStepBtn.addEventListener('click', function () {
+          stopSimAuto();
           if (currentStep > 1) { currentStep--; renderFlow(); }
         });
       }
       if (nextStepBtn) {
         nextStepBtn.addEventListener('click', function () {
+          stopSimAuto();
           if (currentStep < FLOW_STEPS.length) { currentStep++; renderFlow(); }
         });
       }
