@@ -416,9 +416,9 @@
             </div>
             <h3 class="font-bold text-un-navy text-lg">제6회 OSMUN 최종 참가국 (가나다순)</h3>
           </div>
-          <span class="text-xs text-slate-500">국가 버튼을 누르면 아래 기조연설문 작성기에 국가명이 자동 입력됩니다.</span>
+          <span class="text-xs text-slate-500">사전 협의체 연락에 참고하세요 · 클릭 시 연설문 작성기에 국가·대표단이 자동 입력됩니다.</span>
         </div>
-        <div id="confirmed-countries-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+        <div id="confirmed-countries-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
           <!-- JS로 렌더링 -->
         </div>
       </div>
@@ -1012,23 +1012,23 @@
         }
       ];
 
-      // 확정 15개국 (가나다순 — 기조연설 순서 참고)
+      // 확정 15개국 (가나다순 — 사전 협의체 접촉 및 기조연설 순서 참고)
       const CONFIRMED_COUNTRIES = [
-        { name: '노르웨이', short: '노르웨이', group: 'ambitious' },
-        { name: '대한민국', short: '한국', group: 'industrial' },
-        { name: '르완다', short: '르완다', group: 'ambitious' },
-        { name: '몰디브', short: '몰디브', group: 'island' },
-        { name: '미국', short: '미국', group: 'industrial' },
-        { name: '부탄', short: '부탄', group: 'developing' },
-        { name: '스리랑카', short: '스리랑카', group: 'developing' },
-        { name: '스위스', short: '스위스', group: 'ambitious' },
-        { name: '오스트리아', short: '오스트리아', group: 'ambitious' },
-        { name: '인도네시아', short: '인니', group: 'island' },
-        { name: '중국', short: '중국', group: 'industrial' },
-        { name: '투발루', short: '투발루', group: 'island' },
-        { name: '팔라우', short: '팔라우', group: 'island' },
-        { name: '프랑스', short: '프랑스', group: 'ambitious' },
-        { name: '필리핀', short: '필리핀', group: 'island' }
+        { name: '노르웨이', short: '노르웨이', group: 'ambitious', delegates: '1-4 김민주 · 1-4 김서아', namesOnly: '김민주, 김서아' },
+        { name: '대한민국', short: '한국', group: 'industrial', delegates: '1-4 권도희 · 1-4 이려원', namesOnly: '권도희, 이려원' },
+        { name: '르완다', short: '르완다', group: 'ambitious', delegates: '1-1 박채은 · 1-4 윤선하', namesOnly: '박채은, 윤선하' },
+        { name: '몰디브', short: '몰디브', group: 'island', delegates: '1-3 정소명 · 1-3 이지호', namesOnly: '정소명, 이지호' },
+        { name: '미국', short: '미국', group: 'industrial', delegates: '1-4 김세현 · 1-3 이새별', namesOnly: '김세현, 이새별' },
+        { name: '부탄', short: '부탄', group: 'developing', delegates: '1-5 김지율 · 1-5 윤주아', namesOnly: '김지율, 윤주아' },
+        { name: '스리랑카', short: '스리랑카', group: 'developing', delegates: '1-4 손진서 · 1-4 한지수', namesOnly: '손진서, 한지수' },
+        { name: '스위스', short: '스위스', group: 'ambitious', delegates: '1-4 이윤서 · 1-4 이나정', namesOnly: '이윤서, 이나정' },
+        { name: '오스트리아', short: '오스트리아', group: 'ambitious', delegates: '1-4 김다은 · 1-4 김서영', namesOnly: '김다은, 김서영' },
+        { name: '인도네시아', short: '인니', group: 'island', delegates: '1-9 박준서 · 1-9 김도영', namesOnly: '박준서, 김도영' },
+        { name: '중국', short: '중국', group: 'industrial', delegates: '1-2 김효경 · 1-2 김소윤', namesOnly: '김효경, 김소윤' },
+        { name: '투발루', short: '투발루', group: 'island', delegates: '1-8 이경빈 · 1-10 김수민', namesOnly: '이경빈, 김수민' },
+        { name: '팔라우', short: '팔라우', group: 'island', delegates: '1-3 곽은서 · 1-3 김지윤', namesOnly: '곽은서, 김지윤' },
+        { name: '프랑스', short: '프랑스', group: 'ambitious', delegates: '1-3 이유빈 · 1-3 송민서', namesOnly: '이유빈, 송민서' },
+        { name: '필리핀', short: '필리핀', group: 'island', delegates: '1-1 김채원 · 1-9 김예강', namesOnly: '김채원, 김예강' }
       ];
 
       // 2. 국가 유형별 관점 데이터 (확정 15개국 반영)
@@ -1897,16 +1897,19 @@
         });
       }
 
-      // 확정 15개국 배지 렌더링 (클릭 시 작성 도우미 국가명 자동 입력)
+      // 확정 15개국 배지 렌더링 (학반·학생명 표시 + 클릭 시 국가·대표단 자동 입력)
       function renderConfirmedCountries() {
         const grid = document.getElementById('confirmed-countries-grid');
         if (!grid) return;
         grid.innerHTML = CONFIRMED_COUNTRIES.map(function (c, idx) {
           return (
-            '<button type="button" data-country="' + c.name + '" ' +
-            'class="country-pick-btn flex items-center justify-between gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-sky-50 hover:border-un-blue/60 text-left transition-colors">' +
-              '<span class="text-xs sm:text-sm font-bold text-un-navy truncate">' + c.name + '</span>' +
-              '<span class="text-[10px] font-semibold text-slate-400 shrink-0">' + (idx + 1) + '</span>' +
+            '<button type="button" data-country="' + c.name + '" data-delegates="' + c.namesOnly + '" ' +
+            'class="country-pick-btn flex flex-col justify-between gap-1 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-sky-50 hover:border-un-blue/60 text-left transition-colors">' +
+              '<div class="w-full flex items-center justify-between gap-1.5">' +
+                '<span class="text-xs sm:text-sm font-bold text-un-navy truncate">' + c.name + '</span>' +
+                '<span class="text-[10px] font-semibold text-slate-400 shrink-0">' + (idx + 1) + '</span>' +
+              '</div>' +
+              '<div class="text-[11px] text-slate-600 font-medium leading-tight">' + c.delegates + '</div>' +
             '</button>'
           );
         }).join('');
@@ -1914,13 +1917,13 @@
         grid.querySelectorAll('.country-pick-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             const name = btn.getAttribute('data-country');
-            if (countryInput) {
-              countryInput.value = name;
-              updateSpeechStats();
-            }
+            const dels = btn.getAttribute('data-delegates') || '';
+            if (countryInput) countryInput.value = name;
+            if (delegatesInput) delegatesInput.value = dels;
+            updateSpeechStats();
             const builderEl = document.getElementById('builder');
             if (builderEl) builderEl.scrollIntoView({ behavior: 'smooth' });
-            showToast(name + ' 대표단으로 국가명이 입력되었습니다.');
+            showToast(name + ' 대표단(' + dels + ')이 연설문 작성기에 입력되었습니다.');
           });
         });
       }
