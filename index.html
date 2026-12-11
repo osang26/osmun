@@ -924,11 +924,139 @@
     <!-- 섹션 5: 비공식 회의 · 결의안 · 표결 규칙 & 체크리스트 -->
     <section id="rules" class="view-panel hidden">
       <div class="mb-6">
-        <span class="inline-block text-xs font-bold tracking-wider uppercase text-un-blue mb-1">RESOLUTIONS &amp; CHECKLIST</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-un-navy">결의안 작성 · 표결 규칙 &amp; 대사단 체크리스트</h2>
+        <span class="inline-block text-xs font-bold tracking-wider uppercase text-un-blue mb-1">RESOLUTIONS · COALITION &amp; CHECKLIST</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-un-navy">결의안 제출 · 연합체 동의 &amp; 체크리스트</h2>
         <p class="text-slate-600 text-sm sm:text-base mt-1">
-          기조연설 이후 진행되는 비공식 회의(협의체 결의안 작성)와 최종 표결 방식을 미리 숙지해 두세요.
+          협의체 대표 학생이 결의안을 작성해 연합체 대상 국가를 체크하면, 해당 국가 대표 <strong>2명 중 1명</strong>이 동의 버튼을 눌러 연합체로 확정할 수 있습니다.
         </p>
+      </div>
+
+      <!-- 결의안 제출 & 연합체 동의 시스템 (오상고 계정 전용) -->
+      <div id="res-system-wrap" class="mb-10 space-y-6">
+        <!-- 비로그인 잠금 화면 -->
+        <div id="res-locked" class="bg-white rounded-2xl border border-slate-200 p-7 sm:p-9 text-center shadow-sm">
+          <div class="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center mx-auto mb-3.5">
+            <i data-lucide="file-check-2" class="w-6 h-6 text-un-blue"></i>
+          </div>
+          <h3 class="text-lg sm:text-xl font-bold text-un-navy mb-2">오상고 계정 로그인 후 결의안 제출 및 연합체 동의가 가능합니다</h3>
+          <p class="text-sm text-slate-600 max-w-lg mx-auto mb-5 leading-relaxed">
+            <strong>26-학번@osang.hs.kr</strong> 계정으로 로그인하면 본인의 배정 국가가 자동 인식되어, 초대받은 결의안에 대표로 동의 체크를 할 수 있습니다.
+          </p>
+          <button id="res-login-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-un-navy hover:bg-un-deep text-white text-sm font-semibold transition-colors shadow-sm">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>오상고 구글 계정으로 로그인</span>
+          </button>
+        </div>
+
+        <!-- 로그인 후 결의안 작성 + 연합체 동의 보드 -->
+        <div id="res-board-wrap" class="hidden space-y-6">
+          <!-- 내 소속 국가 안내 배너 -->
+          <div id="res-member-banner" class="rounded-2xl bg-sky-50 border border-sky-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-un-navy">
+            <div class="flex items-center gap-2">
+              <i data-lucide="badge-check" class="w-4 h-4 text-un-blue shrink-0"></i>
+              <span id="res-member-info">소속 정보를 확인하는 중...</span>
+            </div>
+            <button id="res-refresh-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-200 hover:bg-sky-100 text-un-navy text-xs font-semibold transition-colors">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>현황 새로고침</span>
+            </button>
+          </div>
+
+          <!-- 결의안 작성 폼 카드 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <h3 class="font-extrabold text-un-navy text-lg flex items-center gap-2">
+                <i data-lucide="file-plus-2" class="w-5 h-5 text-un-blue"></i>
+                <span id="res-form-heading">새 결의안 작성 및 연합체 초대</span>
+              </h3>
+              <button id="res-cancel-edit-btn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 hover:bg-amber-100 text-xs font-semibold transition-colors">
+                새 결의안 작성으로 전환
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+              <div class="sm:col-span-4">
+                <label for="res-proposer-select" class="block text-xs font-bold text-slate-700 mb-1.5">발의국 (작성 국가)</label>
+                <select id="res-proposer-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-un-navy focus:outline-none focus:ring-2 focus:ring-un-blue">
+                  <!-- JS로 15개국 렌더링 -->
+                </select>
+              </div>
+              <div class="sm:col-span-8">
+                <label for="res-title-input" class="block text-xs font-bold text-slate-700 mb-1.5">결의안 제목</label>
+                <input id="res-title-input" type="text" placeholder="예: 플라스틱 전주기 감축 및 국제 환경기금 조성 결의안" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
+              </div>
+            </div>
+
+            <!-- 연합체 초대 국가 체크박스 -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label class="text-xs font-bold text-slate-700">연합체 참여 국가 선택 <span class="font-normal text-slate-500">(체크된 국가의 대표 2명 중 1명이 동의하면 연합체로 확정됩니다)</span></label>
+                <span id="res-invited-count" class="text-xs font-bold text-un-blue">0개국 선택됨</span>
+              </div>
+              <div id="res-country-checkboxes" class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                <!-- JS로 15개국 체크박스 렌더링 -->
+              </div>
+            </div>
+
+            <!-- 조항 1~3 입력 -->
+            <div class="space-y-4">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+                <label for="res-c1-main" class="block text-xs font-bold text-un-navy">조항 1 (핵심 목표)</label>
+                <input id="res-c1-main" type="text" placeholder="1. 예: 2035년까지 불필요한 일회용 플라스틱의 생산과 소비를 단계적으로 감축한다." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
+                <div class="grid grid-cols-1 gap-2 pl-2 sm:pl-4">
+                  <input id="res-c1-a" type="text" placeholder="a. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
+                  <input id="res-c1-b" type="text" placeholder="b. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
+                  <input id="res-c1-c" type="text" placeholder="c. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+                <label for="res-c2-main" class="block text-xs font-bold text-un-navy">조항 2 (핵심 목표 · 선택)</label>
+                <input id="res-c2-main" type="text" placeholder="2. 예: 플라스틱 설계·수거·재활용 국제 공통 기준을 도입한다." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
+                <div class="grid grid-cols-1 gap-2 pl-2 sm:pl-4">
+                  <input id="res-c2-a" type="text" placeholder="a. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
+                  <input id="res-c2-b" type="text" placeholder="b. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
+                  <input id="res-c2-c" type="text" placeholder="c. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+                <label for="res-c3-main" class="block text-xs font-bold text-un-navy">조항 3 (핵심 목표 · 선택)</label>
+                <input id="res-c3-main" type="text" placeholder="3. 예: 개발도상국과 해양 피해국을 위한 국제 재정·기술 지원 기금을 조성한다." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
+                <div class="grid grid-cols-1 gap-2 pl-2 sm:pl-4">
+                  <input id="res-c3-a" type="text" placeholder="a. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
+                  <input id="res-c3-b" type="text" placeholder="b. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
+                  <input id="res-c3-c" type="text" placeholder="c. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <button id="res-clear-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs sm:text-sm font-medium hover:bg-slate-50 transition-colors">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>입력 지우기</span>
+              </button>
+              <button id="res-submit-btn" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-un-navy hover:bg-un-deep text-white text-sm font-semibold transition-colors shadow-sm">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span id="res-submit-label">결의안 제출하기</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 제출된 결의안 및 연합체 동의 현황 목록 -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-extrabold text-un-navy text-lg sm:text-xl flex items-center gap-2">
+                <i data-lucide="handshake" class="w-5 h-5 text-emerald-600"></i>
+                <span>제출된 결의안 &amp; 연합체 동의 현황</span>
+              </h3>
+              <span id="res-count-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">총 0건 제출됨</span>
+            </div>
+            <div id="res-list" class="space-y-4">
+              <!-- JS로 렌더링 -->
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -1091,6 +1219,46 @@
       <div class="flex justify-end gap-2">
         <button id="delete-cancel-btn" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">취소</button>
         <button id="delete-confirm-btn" type="button" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">삭제</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 결의안 전문 보기 모달 (프로젝터 상정용) -->
+  <div id="res-view-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="res-view-title">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 bg-un-navy text-white flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold tracking-wider uppercase text-sky-300">DRAFT RESOLUTION</div>
+          <h3 id="res-view-title" class="font-extrabold text-lg sm:text-xl truncate">결의안</h3>
+        </div>
+        <button id="res-view-close-x" type="button" class="p-1.5 rounded-lg text-slate-300 hover:bg-white/15" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="px-5 sm:px-6 py-3 bg-emerald-50 border-b border-emerald-200 text-xs sm:text-sm text-emerald-900">
+        <span class="font-bold">확정 연합체(공동 발의국): </span>
+        <span id="res-view-coalition"></span>
+      </div>
+      <div id="res-view-body" class="p-5 sm:p-6 overflow-y-auto text-sm sm:text-base text-slate-800 leading-relaxed whitespace-pre-line flex-1"></div>
+      <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button id="res-view-copy-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-un-navy text-xs sm:text-sm font-semibold">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>결의안 전문 복사</span>
+        </button>
+        <button id="res-view-close-btn" type="button" class="px-4 py-2 rounded-lg bg-un-navy hover:bg-un-deep text-white text-xs sm:text-sm font-semibold">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 결의안 삭제 확인 모달 -->
+  <div id="res-delete-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="res-del-title">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+      <h3 id="res-del-title" class="font-bold text-slate-900 text-lg mb-2">제출된 결의안을 삭제할까요?</h3>
+      <p id="res-del-desc" class="text-sm text-slate-600 mb-5">연결된 연합체 동의 기록도 함께 삭제되며 되돌릴 수 없습니다.</p>
+      <div class="flex justify-end gap-2">
+        <button id="res-del-cancel-btn" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">취소</button>
+        <button id="res-del-confirm-btn" type="button" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">삭제</button>
       </div>
     </div>
   </div>
@@ -2135,10 +2303,16 @@
 
       let sbClient = null;
       let currentUser = null;
+      let currentMember = null;
       let speechesCache = [];
       let editingSpeechId = null;
       let pendingDeleteId = null;
       let viewingSpeechText = '';
+      let resolutionsCache = [];
+      let consentsCache = [];
+      let editingResId = null;
+      let pendingResDeleteId = null;
+      let viewingResText = '';
 
       function escapeHtml(str) {
         return String(str == null ? '' : str)
@@ -2268,8 +2442,12 @@
         try {
           await sbClient.auth.signOut();
           currentUser = null;
+          currentMember = null;
           speechesCache = [];
+          resolutionsCache = [];
+          consentsCache = [];
           updateAuthUI();
+          updateResolutionAuthUI();
           showToast('로그아웃되었습니다.');
         } catch (e) {
           showToast('로그아웃 처리 중 오류가 발생했습니다.');
@@ -2290,11 +2468,15 @@
             return;
           }
           currentUser = user;
+          await loadCurrentMember();
           updateAuthUI();
-          await loadSpeeches();
+          updateResolutionAuthUI();
+          await Promise.all([loadSpeeches(), loadResolutions()]);
         } else {
           currentUser = null;
+          currentMember = null;
           updateAuthUI();
+          updateResolutionAuthUI();
         }
       }
 
@@ -2578,6 +2760,632 @@
         }
       }
 
+
+      // ================================================================
+      // 결의안 작성 · 연합체 초대 · 국가 대표 1인 동의 시스템
+      // ================================================================
+      const ALL_COUNTRY_NAMES = CONFIRMED_COUNTRIES.map(function (c) { return c.name; });
+
+      async function loadCurrentMember() {
+        currentMember = null;
+        if (!sbClient || !currentUser || !currentUser.email) return;
+        try {
+          const res = await sbClient
+            .from('osmun_members')
+            .select('*')
+            .eq('email', currentUser.email.toLowerCase())
+            .maybeSingle();
+          if (!res.error && res.data) {
+            currentMember = res.data;
+          }
+        } catch (e) {
+          currentMember = null;
+        }
+      }
+
+      function populateResolutionFormControls() {
+        const sel = document.getElementById('res-proposer-select');
+        const boxGrid = document.getElementById('res-country-checkboxes');
+        if (!sel || !boxGrid) return;
+
+        if (sel.options.length === 0) {
+          sel.innerHTML = ALL_COUNTRY_NAMES.map(function (name) {
+            return '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>';
+          }).join('');
+          sel.addEventListener('change', function () {
+            renderInviteCheckboxes();
+          });
+        }
+
+        if (currentMember && currentMember.role === 'delegate' && currentMember.country) {
+          sel.value = currentMember.country;
+          sel.disabled = true;
+          sel.classList.add('bg-slate-100', 'cursor-not-allowed');
+        } else {
+          sel.disabled = false;
+          sel.classList.remove('bg-slate-100', 'cursor-not-allowed');
+        }
+
+        renderInviteCheckboxes();
+      }
+
+      function getCheckedInvitedCountries() {
+        const list = [];
+        document.querySelectorAll('.res-invite-chk:checked').forEach(function (inp) {
+          list.push(inp.value);
+        });
+        return list;
+      }
+
+      function updateInvitedCountLabel() {
+        const el = document.getElementById('res-invited-count');
+        if (el) el.textContent = getCheckedInvitedCountries().length + '개국 선택됨';
+      }
+
+      function renderInviteCheckboxes(preselected) {
+        const sel = document.getElementById('res-proposer-select');
+        const boxGrid = document.getElementById('res-country-checkboxes');
+        if (!sel || !boxGrid) return;
+        const proposer = sel.value;
+        const prevChecked = Array.isArray(preselected) ? preselected : getCheckedInvitedCountries();
+
+        boxGrid.innerHTML = ALL_COUNTRY_NAMES.map(function (name) {
+          const isProposer = name === proposer;
+          const isChecked = !isProposer && prevChecked.indexOf(name) !== -1;
+          if (isProposer) {
+            return (
+              '<div class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-un-navy bg-un-navy text-white text-xs font-bold">' +
+                '<span class="truncate">' + escapeHtml(name) + '</span>' +
+                '<span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-sky-400/30 text-sky-100 shrink-0">발의</span>' +
+              '</div>'
+            );
+          }
+          return (
+            '<label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border cursor-pointer transition-colors text-xs font-semibold ' +
+            (isChecked ? 'border-un-blue bg-sky-50 text-un-navy' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50') + '">' +
+              '<input type="checkbox" value="' + escapeHtml(name) + '" ' + (isChecked ? 'checked' : '') + ' class="res-invite-chk w-3.5 h-3.5 rounded accent-un-blue cursor-pointer shrink-0" />' +
+              '<span class="truncate">' + escapeHtml(name) + '</span>' +
+            '</label>'
+          );
+        }).join('');
+
+        boxGrid.querySelectorAll('.res-invite-chk').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            const lbl = inp.closest('label');
+            if (lbl) {
+              lbl.className = 'flex items-center gap-2 px-2.5 py-2 rounded-xl border cursor-pointer transition-colors text-xs font-semibold ' + (
+                inp.checked ? 'border-un-blue bg-sky-50 text-un-navy' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              );
+            }
+            updateInvitedCountLabel();
+          });
+        });
+        updateInvitedCountLabel();
+      }
+
+      function updateResolutionAuthUI() {
+        const lockedEl = document.getElementById('res-locked');
+        const wrapEl = document.getElementById('res-board-wrap');
+        const infoEl = document.getElementById('res-member-info');
+        const navUserLabel = document.getElementById('nav-user-label');
+
+        if (!currentUser) {
+          if (lockedEl) lockedEl.classList.remove('hidden');
+          if (wrapEl) wrapEl.classList.add('hidden');
+          cancelResolutionEdit(true);
+          return;
+        }
+
+        if (lockedEl) lockedEl.classList.add('hidden');
+        if (wrapEl) wrapEl.classList.remove('hidden');
+
+        if (currentMember && currentMember.role === 'delegate' && currentMember.country) {
+          if (infoEl) {
+            infoEl.innerHTML = '<strong>' + escapeHtml(currentMember.country) + ' 대표 대사 · ' + escapeHtml(currentMember.name) + '</strong> (' + escapeHtml(currentMember.student_id) + ') — 초대받은 결의안에 ' + escapeHtml(currentMember.country) + ' 대표로 동의할 수 있습니다.';
+          }
+          if (navUserLabel) navUserLabel.textContent = currentMember.country + ' · ' + currentMember.name;
+        } else if (isAdminUser(currentUser)) {
+          if (infoEl) {
+            infoEl.innerHTML = '<strong>지도교사 관리자</strong> (' + escapeHtml(currentUser.email) + ') — 모든 결의안 작성·수정·삭제 및 연합체 동의 관리가 가능합니다.';
+          }
+        } else if (currentMember && currentMember.role === 'staff') {
+          if (infoEl) {
+            infoEl.innerHTML = '<strong>OSMUN 운영진 · ' + escapeHtml(currentMember.name) + '</strong> — 모든 결의안과 연합체 확정 현황을 실시간으로 열람할 수 있습니다.';
+          }
+          if (navUserLabel) navUserLabel.textContent = '운영진 · ' + currentMember.name;
+        } else {
+          if (infoEl) {
+            infoEl.innerHTML = '<strong>' + escapeHtml(currentUser.email) + '</strong> (오상고 계정) — 제출된 결의안 열람이 가능합니다. 국가별 동의 체크는 등록된 15개국 대표 학번 계정으로만 가능합니다.';
+          }
+        }
+
+        populateResolutionFormControls();
+      }
+
+      function collectClausesFromForm() {
+        const clauses = [];
+        for (let i = 1; i <= 3; i++) {
+          const mainEl = document.getElementById('res-c' + i + '-main');
+          const aEl = document.getElementById('res-c' + i + '-a');
+          const bEl = document.getElementById('res-c' + i + '-b');
+          const cEl = document.getElementById('res-c' + i + '-c');
+          const main = mainEl ? mainEl.value.trim() : '';
+          const subs = [
+            aEl ? aEl.value.trim() : '',
+            bEl ? bEl.value.trim() : '',
+            cEl ? cEl.value.trim() : ''
+          ].filter(Boolean);
+          if (main || subs.length > 0) {
+            clauses.push({ main: main, subs: subs });
+          }
+        }
+        return clauses;
+      }
+
+      function formatResolutionFullText(clauses) {
+        const letters = ['a', 'b', 'c'];
+        return clauses.map(function (cl, idx) {
+          const lines = [(idx + 1) + '. ' + (cl.main || '')];
+          (cl.subs || []).forEach(function (sub, sIdx) {
+            lines.push('   ' + (letters[sIdx] || '-') + '. ' + sub);
+          });
+          return lines.join('\n');
+        }).join('\n\n');
+      }
+
+      function clearResolutionForm() {
+        const titleEl = document.getElementById('res-title-input');
+        if (titleEl) titleEl.value = '';
+        for (let i = 1; i <= 3; i++) {
+          ['main', 'a', 'b', 'c'].forEach(function (k) {
+            const el = document.getElementById('res-c' + i + '-' + k);
+            if (el) el.value = '';
+          });
+        }
+        renderInviteCheckboxes([]);
+      }
+
+      function cancelResolutionEdit(silent) {
+        editingResId = null;
+        const heading = document.getElementById('res-form-heading');
+        const submitLbl = document.getElementById('res-submit-label');
+        const cancelBtn = document.getElementById('res-cancel-edit-btn');
+        if (heading) heading.textContent = '새 결의안 작성 및 연합체 초대';
+        if (submitLbl) submitLbl.textContent = '결의안 제출하기';
+        if (cancelBtn) cancelBtn.classList.add('hidden');
+        clearResolutionForm();
+        populateResolutionFormControls();
+        if (!silent) showToast('새 결의안 작성 모드로 전환되었습니다.');
+      }
+
+      function startEditResolution(row) {
+        editingResId = row.id;
+        const sel = document.getElementById('res-proposer-select');
+        const titleEl = document.getElementById('res-title-input');
+        const heading = document.getElementById('res-form-heading');
+        const submitLbl = document.getElementById('res-submit-label');
+        const cancelBtn = document.getElementById('res-cancel-edit-btn');
+
+        if (sel && row.proposer_country) sel.value = row.proposer_country;
+        if (titleEl) titleEl.value = row.title || '';
+        renderInviteCheckboxes(row.invited_countries || []);
+
+        const clauses = Array.isArray(row.clauses) ? row.clauses : [];
+        for (let i = 1; i <= 3; i++) {
+          const cl = clauses[i - 1] || { main: '', subs: [] };
+          const mainEl = document.getElementById('res-c' + i + '-main');
+          const aEl = document.getElementById('res-c' + i + '-a');
+          const bEl = document.getElementById('res-c' + i + '-b');
+          const cEl = document.getElementById('res-c' + i + '-c');
+          if (mainEl) mainEl.value = cl.main || '';
+          if (aEl) aEl.value = (cl.subs && cl.subs[0]) || '';
+          if (bEl) bEl.value = (cl.subs && cl.subs[1]) || '';
+          if (cEl) cEl.value = (cl.subs && cl.subs[2]) || '';
+        }
+
+        if (heading) heading.textContent = '[' + (row.proposer_country || '') + '] 결의안 수정 중';
+        if (submitLbl) submitLbl.textContent = '결의안 수정 저장';
+        if (cancelBtn) cancelBtn.classList.remove('hidden');
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('결의안을 불러왔습니다. 수정 후 저장 버튼을 눌러주세요.');
+      }
+
+      async function submitResolution() {
+        if (!sbClient || !currentUser) {
+          showToast('먼저 오상고 계정으로 로그인해 주세요.');
+          await signInWithOsang();
+          return;
+        }
+        const sel = document.getElementById('res-proposer-select');
+        const titleEl = document.getElementById('res-title-input');
+        const proposer = (currentMember && currentMember.role === 'delegate' && currentMember.country)
+          ? currentMember.country
+          : (sel ? sel.value : '');
+        const title = titleEl ? titleEl.value.trim() : '';
+        const invited = getCheckedInvitedCountries().filter(function (c) { return c !== proposer; });
+        const clauses = collectClausesFromForm();
+
+        if (!proposer) {
+          showToast('발의국을 선택해 주세요.');
+          return;
+        }
+        if (!title) {
+          showToast('결의안 제목을 입력해 주세요.');
+          if (titleEl) titleEl.focus();
+          return;
+        }
+        if (clauses.length === 0) {
+          showToast('조항 1 이상 내용을 작성해 주세요.');
+          const c1 = document.getElementById('res-c1-main');
+          if (c1) c1.focus();
+          return;
+        }
+
+        const btn = document.getElementById('res-submit-btn');
+        if (btn) btn.disabled = true;
+
+        try {
+          const fullText = formatResolutionFullText(clauses);
+          const authorName = (currentMember && currentMember.name)
+            || (currentUser.user_metadata && (currentUser.user_metadata.full_name || currentUser.user_metadata.name))
+            || currentUser.email.split('@')[0];
+
+          if (editingResId) {
+            const res = await sbClient
+              .from('osmun_resolutions')
+              .update({
+                proposer_country: proposer,
+                title: title,
+                invited_countries: invited,
+                clauses: clauses,
+                full_text: fullText
+              })
+              .eq('id', editingResId);
+            if (res.error) {
+              showToast('결의안 수정 실패: ' + res.error.message);
+            } else {
+              cancelResolutionEdit(true);
+              showToast('결의안이 수정되었습니다!');
+              await loadResolutions();
+            }
+          } else {
+            const res = await sbClient
+              .from('osmun_resolutions')
+              .insert([{
+                user_id: currentUser.id,
+                author_email: currentUser.email,
+                author_name: authorName,
+                proposer_country: proposer,
+                title: title,
+                invited_countries: invited,
+                clauses: clauses,
+                full_text: fullText
+              }]);
+            if (res.error) {
+              showToast('결의안 제출 실패: ' + res.error.message);
+            } else {
+              clearResolutionForm();
+              showToast(proposer + ' 결의안이 제출되었습니다! 초대된 국가의 동의를 기다립니다.');
+              await loadResolutions();
+            }
+          }
+        } catch (e) {
+          showToast('결의안 제출 중 네트워크 오류가 발생했습니다.');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      async function loadResolutions() {
+        if (!sbClient || !currentUser) return;
+        const listEl = document.getElementById('res-list');
+        if (listEl) {
+          listEl.innerHTML = '<div class="text-center py-8 text-sm text-slate-400">제출된 결의안과 연합체 동의 현황을 불러오는 중...</div>';
+        }
+        try {
+          const [resQ, conQ] = await Promise.all([
+            sbClient.from('osmun_resolutions').select('*').order('updated_at', { ascending: false }),
+            sbClient.from('osmun_resolution_consents').select('*')
+          ]);
+          if (resQ.error) {
+            if (listEl) listEl.innerHTML = '<div class="text-center py-8 text-sm text-rose-600">불러오기 실패: ' + escapeHtml(resQ.error.message) + '</div>';
+            return;
+          }
+          resolutionsCache = resQ.data || [];
+          consentsCache = (conQ && !conQ.error && conQ.data) ? conQ.data : [];
+          renderResolutions();
+        } catch (e) {
+          if (listEl) listEl.innerHTML = '<div class="text-center py-8 text-sm text-slate-500">서버 연결에 실패했습니다. 잠시 후 새로고침을 눌러주세요.</div>';
+        }
+      }
+
+      async function toggleCountryConsent(resolutionId, country, existingConsent) {
+        if (!sbClient || !currentUser) return;
+        try {
+          if (existingConsent) {
+            const res = await sbClient
+              .from('osmun_resolution_consents')
+              .delete()
+              .eq('resolution_id', resolutionId)
+              .eq('country', country);
+            if (res.error) {
+              showToast('동의 취소 실패: ' + res.error.message);
+            } else {
+              showToast(country + ' 연합체 동의가 취소되었습니다.');
+              await loadResolutions();
+            }
+          } else {
+            const consentName = (currentMember && currentMember.name)
+              || (currentUser.user_metadata && (currentUser.user_metadata.full_name || currentUser.user_metadata.name))
+              || currentUser.email.split('@')[0];
+            const res = await sbClient
+              .from('osmun_resolution_consents')
+              .insert([{
+                resolution_id: resolutionId,
+                country: country,
+                consented_by_user_id: currentUser.id,
+                consented_by_email: currentUser.email,
+                consented_by_name: consentName
+              }]);
+            if (res.error) {
+              showToast('동의 처리 실패: ' + res.error.message);
+            } else {
+              showToast(country + ' 대표로 연합체에 동의했습니다!');
+              await loadResolutions();
+            }
+          }
+        } catch (e) {
+          showToast('동의 처리 중 오류가 발생했습니다.');
+        }
+      }
+
+      function renderResolutions() {
+        const listEl = document.getElementById('res-list');
+        const badgeEl = document.getElementById('res-count-badge');
+        if (!listEl) return;
+
+        if (badgeEl) badgeEl.textContent = '총 ' + resolutionsCache.length + '건 제출됨';
+
+        if (resolutionsCache.length === 0) {
+          listEl.innerHTML =
+            '<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">' +
+              '아직 제출된 결의안이 없습니다. 위 작성 칸에서 첫 번째 협의체 결의안을 제출해 보세요!' +
+            '</div>';
+          return;
+        }
+
+        const myCountry = (currentMember && currentMember.role === 'delegate') ? currentMember.country : null;
+        const adminMode = isAdminUser(currentUser);
+
+        listEl.innerHTML = resolutionsCache.map(function (row) {
+          const rowConsents = consentsCache.filter(function (c) { return c.resolution_id === row.id; });
+          const consentByCountry = {};
+          rowConsents.forEach(function (c) { consentByCountry[c.country] = c; });
+
+          const invited = Array.isArray(row.invited_countries) ? row.invited_countries : [];
+          const confirmedOthers = invited.filter(function (c) { return Boolean(consentByCountry[c]); });
+          const pendingOthers = invited.filter(function (c) { return !consentByCountry[c]; });
+          const totalCoalitionCount = 1 + confirmedOthers.length;
+
+          const canManage = currentUser && (row.user_id === currentUser.id || adminMode);
+          const canMyCountryConsent = Boolean(myCountry && invited.indexOf(myCountry) !== -1 && myCountry !== row.proposer_country);
+          const myCountryConsentRow = myCountry ? consentByCountry[myCountry] : null;
+
+          const confirmedChips =
+            '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-un-navy text-white text-xs font-bold">' +
+              escapeHtml(row.proposer_country) + ' <span class="text-sky-200 font-medium">발의</span>' +
+            '</span>' +
+            confirmedOthers.map(function (c) {
+              const info = consentByCountry[c];
+              return (
+                '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold">' +
+                  '✓ ' + escapeHtml(c) +
+                  (info && info.consented_by_name ? ' <span class="text-emerald-700 font-normal">(' + escapeHtml(info.consented_by_name) + ')</span>' : '') +
+                '</span>'
+              );
+            }).join('');
+
+          const pendingChips = pendingOthers.map(function (c) {
+            return (
+              '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 border border-dashed border-slate-300 text-slate-500 text-xs font-medium">' +
+                escapeHtml(c) + ' · 동의 대기' +
+              '</span>'
+            );
+          }).join('');
+
+          let consentActionHtml = '';
+          if (canMyCountryConsent) {
+            if (myCountryConsentRow) {
+              consentActionHtml =
+                '<div class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2">' +
+                  '<div class="text-xs sm:text-sm font-semibold text-emerald-900">' +
+                    '✓ <strong>' + escapeHtml(myCountry) + '</strong> 대표 동의 완료 (' + escapeHtml(myCountryConsentRow.consented_by_name || myCountryConsentRow.consented_by_email) + ')' +
+                  '</div>' +
+                  '<button type="button" data-res-id="' + escapeHtml(row.id) + '" data-consent-country="' + escapeHtml(myCountry) + '" data-consented="1" class="res-consent-btn px-3 py-1.5 rounded-lg border border-emerald-300 bg-white hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition-colors">동의 취소</button>' +
+                '</div>';
+            } else {
+              consentActionHtml =
+                '<div class="rounded-xl bg-amber-50 border border-amber-300 px-4 py-3 flex flex-wrap items-center justify-between gap-2">' +
+                  '<div class="text-xs sm:text-sm font-semibold text-amber-950">' +
+                    '우리 나라(<strong>' + escapeHtml(myCountry) + '</strong>)가 이 결의안의 연합체로 초대되었습니다!' +
+                  '</div>' +
+                  '<button type="button" data-res-id="' + escapeHtml(row.id) + '" data-consent-country="' + escapeHtml(myCountry) + '" data-consented="0" class="res-consent-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition-colors shadow-sm">✓ ' + escapeHtml(myCountry) + ' 대표로 연합체 동의하기</button>' +
+                '</div>';
+            }
+          }
+
+          const preview = (row.full_text || '').replace(/\n+/g, ' ').trim();
+          const shortPreview = preview.length > 150 ? preview.slice(0, 150) + '…' : preview;
+
+          return (
+            '<article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">' +
+              '<div class="flex flex-wrap items-start justify-between gap-2">' +
+                '<div class="min-w-0">' +
+                  '<h4 class="font-extrabold text-un-navy text-base sm:text-lg">' + escapeHtml(row.title) + '</h4>' +
+                  '<div class="text-xs text-slate-500 mt-0.5">발의 작성: ' + escapeHtml(row.proposer_country) + ' (' + escapeHtml(row.author_name || row.author_email) + ') · ' + escapeHtml(formatKstDate(row.updated_at)) + '</div>' +
+                '</div>' +
+                '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">연합체 ' + totalCoalitionCount + '개국 확정</span>' +
+              '</div>' +
+              '<div class="space-y-2">' +
+                '<div class="flex flex-wrap items-center gap-1.5">' + confirmedChips + '</div>' +
+                (pendingChips ? '<div class="flex flex-wrap items-center gap-1.5">' + pendingChips + '</div>' : '') +
+              '</div>' +
+              consentActionHtml +
+              '<p class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50 rounded-xl p-3.5 border border-slate-100">' + escapeHtml(shortPreview) + '</p>' +
+              '<div class="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-slate-100">' +
+                '<button type="button" data-res-view-id="' + escapeHtml(row.id) + '" class="res-view-btn px-3.5 py-1.5 rounded-lg bg-un-slate hover:bg-sky-100 text-un-navy text-xs font-semibold transition-colors">결의안 전문 보기</button>' +
+                (canManage
+                  ? '<button type="button" data-res-edit-id="' + escapeHtml(row.id) + '" class="res-edit-btn px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition-colors">수정</button>' +
+                    '<button type="button" data-res-del-id="' + escapeHtml(row.id) + '" class="res-del-btn px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition-colors">삭제</button>'
+                  : '') +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        listEl.querySelectorAll('.res-consent-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const rId = btn.getAttribute('data-res-id');
+            const cName = btn.getAttribute('data-consent-country');
+            const isConsented = btn.getAttribute('data-consented') === '1';
+            toggleCountryConsent(rId, cName, isConsented);
+          });
+        });
+
+        listEl.querySelectorAll('.res-view-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-res-view-id');
+            const row = resolutionsCache.find(function (r) { return r.id === id; });
+            if (row) openResViewModal(row);
+          });
+        });
+
+        listEl.querySelectorAll('.res-edit-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-res-edit-id');
+            const row = resolutionsCache.find(function (r) { return r.id === id; });
+            if (row) startEditResolution(row);
+          });
+        });
+
+        listEl.querySelectorAll('.res-del-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-res-del-id');
+            const row = resolutionsCache.find(function (r) { return r.id === id; });
+            if (row) openResDeleteModal(row);
+          });
+        });
+      }
+
+      function openResViewModal(row) {
+        const modal = document.getElementById('res-view-modal');
+        const titleEl = document.getElementById('res-view-title');
+        const coalEl = document.getElementById('res-view-coalition');
+        const bodyEl = document.getElementById('res-view-body');
+        if (!modal) return;
+
+        const rowConsents = consentsCache.filter(function (c) { return c.resolution_id === row.id; });
+        const confirmedNames = [row.proposer_country].concat(
+          (row.invited_countries || []).filter(function (c) {
+            return rowConsents.some(function (x) { return x.country === c; });
+          })
+        );
+        const coalitionStr = confirmedNames.join(', ');
+        viewingResText = '제출국가 : ' + coalitionStr + '\n제목 : ' + (row.title || '') + '\n\n' + (row.full_text || '');
+
+        if (titleEl) titleEl.textContent = row.title || '결의안';
+        if (coalEl) coalEl.textContent = coalitionStr + ' (총 ' + confirmedNames.length + '개국)';
+        if (bodyEl) bodyEl.textContent = row.full_text || '';
+        modal.classList.remove('hidden');
+      }
+
+      function openResDeleteModal(row) {
+        pendingResDeleteId = row.id;
+        const modal = document.getElementById('res-delete-modal');
+        const descEl = document.getElementById('res-del-desc');
+        if (descEl) descEl.textContent = '[' + (row.title || '결의안') + '] 및 연결된 연합체 동의 기록을 모두 삭제합니다.';
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      async function confirmDeleteResolution() {
+        if (!sbClient || !pendingResDeleteId) return;
+        const modal = document.getElementById('res-delete-modal');
+        try {
+          const res = await sbClient.from('osmun_resolutions').delete().eq('id', pendingResDeleteId);
+          if (res.error) {
+            showToast('삭제 실패: ' + res.error.message);
+          } else {
+            if (editingResId === pendingResDeleteId) cancelResolutionEdit(true);
+            showToast('결의안이 삭제되었습니다.');
+            await loadResolutions();
+          }
+        } catch (e) {
+          showToast('삭제 처리 중 오류가 발생했습니다.');
+        } finally {
+          pendingResDeleteId = null;
+          if (modal) modal.classList.add('hidden');
+        }
+      }
+
+      function bindResolutionEvents() {
+        const resLoginBtn = document.getElementById('res-login-btn');
+        if (resLoginBtn) resLoginBtn.addEventListener('click', signInWithOsang);
+
+        const resRefreshBtn = document.getElementById('res-refresh-btn');
+        if (resRefreshBtn) resRefreshBtn.addEventListener('click', loadResolutions);
+
+        const resSubmitBtn = document.getElementById('res-submit-btn');
+        if (resSubmitBtn) resSubmitBtn.addEventListener('click', submitResolution);
+
+        const resClearBtn = document.getElementById('res-clear-btn');
+        if (resClearBtn) {
+          resClearBtn.addEventListener('click', function () {
+            clearResolutionForm();
+            showToast('결의안 입력 내용이 지워졌습니다.');
+          });
+        }
+
+        const resCancelEditBtn = document.getElementById('res-cancel-edit-btn');
+        if (resCancelEditBtn) {
+          resCancelEditBtn.addEventListener('click', function () { cancelResolutionEdit(false); });
+        }
+
+        const resViewModal = document.getElementById('res-view-modal');
+        ['res-view-close-x', 'res-view-close-btn'].forEach(function (id) {
+          const btn = document.getElementById(id);
+          if (btn && resViewModal) {
+            btn.addEventListener('click', function () { resViewModal.classList.add('hidden'); });
+          }
+        });
+        const resViewCopyBtn = document.getElementById('res-view-copy-btn');
+        if (resViewCopyBtn) {
+          resViewCopyBtn.addEventListener('click', function () {
+            if (!viewingResText) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(viewingResText).then(function () {
+                showToast('결의안 전문이 클립보드에 복사되었습니다!');
+              }).catch(function () { fallbackCopy(viewingResText); });
+            } else {
+              fallbackCopy(viewingResText);
+            }
+          });
+        }
+
+        const resDelModal = document.getElementById('res-delete-modal');
+        const resDelCancel = document.getElementById('res-del-cancel-btn');
+        const resDelConfirm = document.getElementById('res-del-confirm-btn');
+        if (resDelCancel && resDelModal) {
+          resDelCancel.addEventListener('click', function () {
+            pendingResDeleteId = null;
+            resDelModal.classList.add('hidden');
+          });
+        }
+        if (resDelConfirm) {
+          resDelConfirm.addEventListener('click', confirmDeleteResolution);
+        }
+      }
+
       function bindSupabaseEvents() {
         ['nav-login-btn', 'builder-login-btn', 'speeches-login-btn'].forEach(function (id) {
           const el = document.getElementById(id);
@@ -2639,7 +3447,9 @@
       async function initSupabaseAuth() {
         initSupabaseClient();
         bindSupabaseEvents();
+        bindResolutionEvents();
         updateAuthUI();
+        updateResolutionAuthUI();
         if (!sbClient) return;
         try {
           const res = await sbClient.auth.getSession();
