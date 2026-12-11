@@ -998,37 +998,15 @@
               </div>
             </div>
 
-            <!-- 조항 1~3 입력 -->
-            <div class="space-y-4">
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
-                <label for="res-c1-main" class="block text-xs font-bold text-un-navy">조항 1 (핵심 목표)</label>
-                <input id="res-c1-main" type="text" placeholder="1. 예: 2035년까지 불필요한 일회용 플라스틱의 생산과 소비를 단계적으로 감축한다." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
-                <div class="grid grid-cols-1 gap-2 pl-2 sm:pl-4">
-                  <input id="res-c1-a" type="text" placeholder="a. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
-                  <input id="res-c1-b" type="text" placeholder="b. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
-                  <input id="res-c1-c" type="text" placeholder="c. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
-                </div>
+            <!-- 동적 조항(1, 2, ...) 및 세부 항목(a, b, ...) 입력 -->
+            <div class="space-y-3.5">
+              <div id="res-clauses-container" class="space-y-3.5">
+                <!-- JS로 동적 렌더링 (기본: 조항 1 + 세부 a.) -->
               </div>
-
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
-                <label for="res-c2-main" class="block text-xs font-bold text-un-navy">조항 2 (핵심 목표 · 선택)</label>
-                <input id="res-c2-main" type="text" placeholder="2. 예: 플라스틱 설계·수거·재활용 국제 공통 기준을 도입한다." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
-                <div class="grid grid-cols-1 gap-2 pl-2 sm:pl-4">
-                  <input id="res-c2-a" type="text" placeholder="a. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
-                  <input id="res-c2-b" type="text" placeholder="b. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
-                  <input id="res-c2-c" type="text" placeholder="c. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
-                </div>
-              </div>
-
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
-                <label for="res-c3-main" class="block text-xs font-bold text-un-navy">조항 3 (핵심 목표 · 선택)</label>
-                <input id="res-c3-main" type="text" placeholder="3. 예: 개발도상국과 해양 피해국을 위한 국제 재정·기술 지원 기금을 조성한다." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
-                <div class="grid grid-cols-1 gap-2 pl-2 sm:pl-4">
-                  <input id="res-c3-a" type="text" placeholder="a. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
-                  <input id="res-c3-b" type="text" placeholder="b. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
-                  <input id="res-c3-c" type="text" placeholder="c. 세부 실행 방안 (선택)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />
-                </div>
-              </div>
+              <button id="res-add-clause-btn" type="button" class="w-full py-2.5 rounded-xl border-2 border-dashed border-slate-300 hover:border-un-blue hover:bg-sky-50/50 text-un-navy text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-un-blue"></i>
+                <span>+ 조항 추가하기</span>
+              </button>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
@@ -2902,32 +2880,130 @@
         populateResolutionFormControls();
       }
 
+      let resClausesState = [{ main: '', subs: [''] }];
+
+      function subLabel(idx) {
+        return idx < 26 ? String.fromCharCode(97 + idx) : ('z' + (idx - 25));
+      }
+
+      function renderResolutionClauses(focusTarget) {
+        const container = document.getElementById('res-clauses-container');
+        if (!container) return;
+
+        container.innerHTML = resClausesState.map(function (cl, cIdx) {
+          const subs = Array.isArray(cl.subs) ? cl.subs : [''];
+          const subsHtml = subs.map(function (subVal, sIdx) {
+            const letter = subLabel(sIdx);
+            return (
+              '<div class="flex items-center gap-2">' +
+                '<span class="w-5 text-xs font-bold text-un-blue text-right shrink-0">' + letter + '.</span>' +
+                '<input type="text" data-cidx="' + cIdx + '" data-sidx="' + sIdx + '" value="' + escapeHtml(subVal) + '" ' +
+                  'placeholder="' + letter + '. 세부 실행 방안을 입력하세요 (선택)" ' +
+                  'class="res-sub-input flex-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />' +
+                (subs.length > 1
+                  ? '<button type="button" data-del-sub-c="' + cIdx + '" data-del-sub-s="' + sIdx + '" class="res-del-sub-btn px-2 py-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-xs font-bold transition-colors" aria-label="세부 항목 삭제">×</button>'
+                  : '') +
+              '</div>'
+            );
+          }).join('');
+
+          const nextLetter = subLabel(subs.length);
+          return (
+            '<div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<label class="text-xs font-bold text-un-navy">조항 ' + (cIdx + 1) + ' (핵심 목표)</label>' +
+                (resClausesState.length > 1
+                  ? '<button type="button" data-del-clause="' + cIdx + '" class="res-del-clause-btn text-xs font-semibold text-rose-600 hover:text-rose-800 hover:underline">조항 삭제</button>'
+                  : '') +
+              '</div>' +
+              '<input type="text" data-main-cidx="' + cIdx + '" value="' + escapeHtml(cl.main || '') + '" ' +
+                'placeholder="' + (cIdx + 1) + '. 예: 2035년까지 불필요한 일회용 플라스틱의 생산과 소비를 단계적으로 감축한다." ' +
+                'class="res-main-input w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-un-blue" />' +
+              '<div class="space-y-2 pl-1 sm:pl-3">' +
+                subsHtml +
+                '<div class="pl-7">' +
+                  '<button type="button" data-add-sub="' + cIdx + '" class="res-add-sub-btn inline-flex items-center gap-1 text-xs font-semibold text-un-blue hover:text-un-navy hover:underline">+ 세부 항목(' + nextLetter + '.) 추가</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        container.querySelectorAll('.res-main-input').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            const idx = Number(inp.getAttribute('data-main-cidx'));
+            if (resClausesState[idx]) resClausesState[idx].main = inp.value;
+          });
+        });
+
+        container.querySelectorAll('.res-sub-input').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            const cIdx = Number(inp.getAttribute('data-cidx'));
+            const sIdx = Number(inp.getAttribute('data-sidx'));
+            if (resClausesState[cIdx] && Array.isArray(resClausesState[cIdx].subs)) {
+              resClausesState[cIdx].subs[sIdx] = inp.value;
+            }
+          });
+        });
+
+        container.querySelectorAll('.res-add-sub-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const cIdx = Number(btn.getAttribute('data-add-sub'));
+            if (!resClausesState[cIdx]) return;
+            resClausesState[cIdx].subs.push('');
+            renderResolutionClauses({ type: 'sub', cIdx: cIdx, sIdx: resClausesState[cIdx].subs.length - 1 });
+          });
+        });
+
+        container.querySelectorAll('.res-del-sub-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const cIdx = Number(btn.getAttribute('data-del-sub-c'));
+            const sIdx = Number(btn.getAttribute('data-del-sub-s'));
+            if (resClausesState[cIdx] && resClausesState[cIdx].subs.length > 1) {
+              resClausesState[cIdx].subs.splice(sIdx, 1);
+              renderResolutionClauses();
+            }
+          });
+        });
+
+        container.querySelectorAll('.res-del-clause-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const cIdx = Number(btn.getAttribute('data-del-clause'));
+            if (resClausesState.length > 1) {
+              resClausesState.splice(cIdx, 1);
+              renderResolutionClauses();
+            }
+          });
+        });
+
+        if (focusTarget) {
+          if (focusTarget.type === 'main') {
+            const el = container.querySelector('.res-main-input[data-main-cidx="' + focusTarget.cIdx + '"]');
+            if (el) el.focus();
+          } else if (focusTarget.type === 'sub') {
+            const el = container.querySelector('.res-sub-input[data-cidx="' + focusTarget.cIdx + '"][data-sidx="' + focusTarget.sIdx + '"]');
+            if (el) el.focus();
+          }
+        }
+      }
+
       function collectClausesFromForm() {
         const clauses = [];
-        for (let i = 1; i <= 3; i++) {
-          const mainEl = document.getElementById('res-c' + i + '-main');
-          const aEl = document.getElementById('res-c' + i + '-a');
-          const bEl = document.getElementById('res-c' + i + '-b');
-          const cEl = document.getElementById('res-c' + i + '-c');
-          const main = mainEl ? mainEl.value.trim() : '';
-          const subs = [
-            aEl ? aEl.value.trim() : '',
-            bEl ? bEl.value.trim() : '',
-            cEl ? cEl.value.trim() : ''
-          ].filter(Boolean);
+        resClausesState.forEach(function (cl) {
+          const main = (cl.main || '').trim();
+          const subs = (cl.subs || []).map(function (s) { return (s || '').trim(); }).filter(Boolean);
           if (main || subs.length > 0) {
             clauses.push({ main: main, subs: subs });
           }
-        }
+        });
         return clauses;
       }
 
       function formatResolutionFullText(clauses) {
-        const letters = ['a', 'b', 'c'];
         return clauses.map(function (cl, idx) {
           const lines = [(idx + 1) + '. ' + (cl.main || '')];
           (cl.subs || []).forEach(function (sub, sIdx) {
-            lines.push('   ' + (letters[sIdx] || '-') + '. ' + sub);
+            lines.push('   ' + subLabel(sIdx) + '. ' + sub);
           });
           return lines.join('\n');
         }).join('\n\n');
@@ -2936,12 +3012,8 @@
       function clearResolutionForm() {
         const titleEl = document.getElementById('res-title-input');
         if (titleEl) titleEl.value = '';
-        for (let i = 1; i <= 3; i++) {
-          ['main', 'a', 'b', 'c'].forEach(function (k) {
-            const el = document.getElementById('res-c' + i + '-' + k);
-            if (el) el.value = '';
-          });
-        }
+        resClausesState = [{ main: '', subs: [''] }];
+        renderResolutionClauses();
         renderInviteCheckboxes([]);
       }
 
@@ -2970,18 +3042,12 @@
         if (titleEl) titleEl.value = row.title || '';
         renderInviteCheckboxes(row.invited_countries || []);
 
-        const clauses = Array.isArray(row.clauses) ? row.clauses : [];
-        for (let i = 1; i <= 3; i++) {
-          const cl = clauses[i - 1] || { main: '', subs: [] };
-          const mainEl = document.getElementById('res-c' + i + '-main');
-          const aEl = document.getElementById('res-c' + i + '-a');
-          const bEl = document.getElementById('res-c' + i + '-b');
-          const cEl = document.getElementById('res-c' + i + '-c');
-          if (mainEl) mainEl.value = cl.main || '';
-          if (aEl) aEl.value = (cl.subs && cl.subs[0]) || '';
-          if (bEl) bEl.value = (cl.subs && cl.subs[1]) || '';
-          if (cEl) cEl.value = (cl.subs && cl.subs[2]) || '';
-        }
+        const clauses = Array.isArray(row.clauses) && row.clauses.length > 0 ? row.clauses : [{ main: '', subs: [''] }];
+        resClausesState = clauses.map(function (cl) {
+          const subs = Array.isArray(cl.subs) && cl.subs.length > 0 ? cl.subs.slice() : [''];
+          return { main: cl.main || '', subs: subs };
+        });
+        renderResolutionClauses();
 
         if (heading) heading.textContent = '[' + (row.proposer_country || '') + '] 결의안 수정 중';
         if (submitLbl) submitLbl.textContent = '결의안 수정 저장';
@@ -3017,7 +3083,7 @@
         }
         if (clauses.length === 0) {
           showToast('조항 1 이상 내용을 작성해 주세요.');
-          const c1 = document.getElementById('res-c1-main');
+          const c1 = document.querySelector('.res-main-input[data-main-cidx="0"]');
           if (c1) c1.focus();
           return;
         }
@@ -3329,6 +3395,14 @@
       }
 
       function bindResolutionEvents() {
+        renderResolutionClauses();
+        const addClauseBtn = document.getElementById('res-add-clause-btn');
+        if (addClauseBtn) {
+          addClauseBtn.addEventListener('click', function () {
+            resClausesState.push({ main: '', subs: [''] });
+            renderResolutionClauses({ type: 'main', cIdx: resClausesState.length - 1 });
+          });
+        }
         const resLoginBtn = document.getElementById('res-login-btn');
         if (resLoginBtn) resLoginBtn.addEventListener('click', signInWithOsang);
 
