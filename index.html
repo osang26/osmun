@@ -6,6 +6,7 @@
   <title>2026 제6회 OSMUN(오상 모의 UN) 참가 대사단 안내</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -134,14 +135,22 @@
         <a href="#issues" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-un-navy hover:bg-slate-100 transition-colors">의제·쟁점</a>
         <a href="#speech-guide" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-un-navy hover:bg-slate-100 transition-colors">기조연설문</a>
         <a href="#builder" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-un-navy hover:bg-slate-100 transition-colors">작성 도우미</a>
+        <a href="#speeches" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-un-navy hover:bg-slate-100 transition-colors">제출 열람실</a>
         <a href="#rules" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-un-navy hover:bg-slate-100 transition-colors">결의안·체크리스트</a>
       </nav>
 
       <div class="flex items-center gap-2">
-        <a href="#builder" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-un-navy text-white text-sm font-semibold hover:bg-un-deep transition-colors shadow-sm">
-          <i data-lucide="pen-line" class="w-4 h-4"></i>
-          <span>연설문 작성</span>
-        </a>
+        <button id="nav-login-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-un-blue/40 bg-sky-50 hover:bg-sky-100 text-un-navy text-xs sm:text-sm font-semibold transition-colors">
+          <i data-lucide="log-in" class="w-4 h-4 text-un-blue"></i>
+          <span>오상고 로그인</span>
+        </button>
+        <div id="nav-user-box" class="hidden items-center gap-1.5">
+          <span id="nav-user-label" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold max-w-[170px] truncate"></span>
+          <button id="nav-logout-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-medium transition-colors">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>로그아웃</span>
+          </button>
+        </div>
         <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="메뉴 열기" aria-expanded="false">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
@@ -154,7 +163,8 @@
       <a href="#issues" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">2. 의제 및 핵심 쟁점</a>
       <a href="#speech-guide" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">3. 기조연설문 작성 가이드</a>
       <a href="#builder" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">4. 연설문 작성 도우미 · 타이머</a>
-      <a href="#rules" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">5. 결의안 · 표결 규칙 · 체크리스트</a>
+      <a href="#speeches" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">5. 제출된 기조연설문 열람실</a>
+      <a href="#rules" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">6. 결의안 · 표결 규칙 · 체크리스트</a>
     </div>
   </header>
 
@@ -614,13 +624,33 @@
         <span class="inline-block text-xs font-bold tracking-wider uppercase text-un-blue mb-1">INTERACTIVE WORKSPACE</span>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-un-navy">기조연설문 작성 도우미 &amp; 3분 연습 타이머</h2>
         <p class="text-slate-600 text-sm sm:text-base mt-1">
-          아래 4단계 칸에 맞춰 초안을 써 보세요. 글자 수와 <strong>예상 낭독 시간(3분 기준)</strong>이 실시간 계산되며, 작성 내용은 현재 기기 브라우저에 자동 임시저장됩니다.
+          아래 4단계 칸에 맞춰 초안을 써 보세요. 글자 수와 <strong>예상 낭독 시간(3분 기준)</strong>이 실시간 계산되며, <strong>오상고 계정(@osang.hs.kr)</strong>으로 로그인하면 서버에 저장하고 다른 국가의 연설문도 열람할 수 있습니다.
         </p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- 좌측: 4단 작성 폼 (7칼럼) -->
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <!-- 로그인 상태 & 수정 모드 안내 바 -->
+          <div id="builder-auth-banner" class="rounded-xl bg-sky-50/80 border border-sky-200/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 text-un-navy">
+              <i data-lucide="shield-check" class="w-4 h-4 text-un-blue shrink-0"></i>
+              <span id="builder-auth-text">오상고 계정(<strong>@osang.hs.kr</strong>)으로 로그인하면 작성한 연설문을 서버에 저장·수정할 수 있습니다.</span>
+            </div>
+            <button id="builder-login-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-un-navy hover:bg-un-deep text-white text-xs font-semibold transition-colors shrink-0">
+              <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+              <span>오상고 로그인</span>
+            </button>
+          </div>
+          <div id="edit-mode-banner" class="hidden rounded-xl bg-amber-50 border border-amber-300 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-amber-900">
+            <div class="flex items-center gap-2 font-semibold">
+              <i data-lucide="pencil" class="w-4 h-4 text-amber-600 shrink-0"></i>
+              <span id="edit-mode-label">저장된 연설문을 수정하는 중입니다.</span>
+            </div>
+            <button id="cancel-edit-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 text-xs font-semibold transition-colors">
+              새 글 작성으로 전환
+            </button>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label for="input-country" class="block text-xs font-bold text-slate-700 mb-1.5">배정 국가명</label>
@@ -673,10 +703,16 @@
               <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
               <span>초안 초기화</span>
             </button>
-            <button id="copy-speech-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-un-navy hover:bg-un-deep text-white text-sm font-semibold transition-colors shadow-sm">
-              <i data-lucide="copy" class="w-4 h-4"></i>
-              <span>전체 연설문 복사하기</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="copy-speech-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-un-navy text-sm font-semibold transition-colors">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                <span>전체 연설문 복사하기</span>
+              </button>
+              <button id="save-speech-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-un-blue hover:bg-sky-600 text-white text-sm font-semibold transition-colors shadow-sm">
+                <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                <span id="save-speech-btn-label">서버에 저장하기</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -756,6 +792,60 @@
               왼쪽 입력 칸에 내용을 입력하면 이곳에 완성된 기조연설문이 표시됩니다.
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 섹션 4-2: 제출된 기조연설문 열람실 (오상고 계정 전용) -->
+    <section id="speeches" class="scroll-mt-20">
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="inline-block text-xs font-bold tracking-wider uppercase text-un-blue mb-1">OSANG ARCHIVE · LOGIN REQUIRED</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-un-navy">제출된 기조연설문 열람실</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">
+            오상고 계정(<strong>@osang.hs.kr</strong>)으로 로그인하면 모든 참가국의 기조연설문을 열람할 수 있습니다. 수정·삭제는 본인이 작성한 글만 가능합니다.
+          </p>
+        </div>
+        <span id="speeches-count-badge" class="hidden text-xs font-bold px-3 py-1.5 rounded-full bg-un-light text-un-navy border border-sky-200">총 0건 제출됨</span>
+      </div>
+
+      <!-- 비로그인 잠금 화면 -->
+      <div id="speeches-locked" class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center shadow-sm">
+        <div class="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="lock" class="w-6 h-6 text-un-blue"></i>
+        </div>
+        <h3 class="text-lg sm:text-xl font-bold text-un-navy mb-2">오상고 계정 로그인 후 열람할 수 있습니다</h3>
+        <p class="text-sm text-slate-600 max-w-md mx-auto mb-5 leading-relaxed">
+          학생들의 연설문 보호를 위해 <strong>@osang.hs.kr</strong> 학교 구글 계정으로 로그인한 구성원에게만 열람실이 열립니다.
+        </p>
+        <button id="speeches-login-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-un-navy hover:bg-un-deep text-white text-sm font-semibold transition-colors shadow-sm">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>오상고 구글 계정으로 로그인</span>
+        </button>
+      </div>
+
+      <!-- 로그인 후 열람실 보드 -->
+      <div id="speeches-board" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="relative flex-1 min-w-[200px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="speeches-search" type="text" placeholder="국가명, 대표단 이름, 작성자로 검색..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-un-blue focus:border-un-blue" />
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer select-none">
+              <input id="speeches-mine-toggle" type="checkbox" class="w-4 h-4 rounded accent-un-blue cursor-pointer" />
+              <span>내 글만 보기</span>
+            </label>
+            <button id="speeches-refresh-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition-colors">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>새로고침</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="speeches-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- JS로 렌더링 -->
         </div>
       </div>
     </section>
@@ -894,6 +984,42 @@
       <div class="flex justify-end gap-2">
         <button id="modal-cancel-btn" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">취소</button>
         <button id="modal-confirm-btn" type="button" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">초기화</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 제출된 연설문 전문 보기 모달 -->
+  <div id="speech-view-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="view-modal-title">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 bg-un-slate border-b border-slate-200 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="view-modal-title" class="font-extrabold text-un-navy text-lg truncate">기조연설문</h3>
+          <p id="view-modal-meta" class="text-xs text-slate-500 mt-0.5 truncate"></p>
+        </div>
+        <button id="view-modal-close-x" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="view-modal-body" class="p-5 sm:p-6 overflow-y-auto text-sm text-slate-800 leading-relaxed whitespace-pre-line flex-1"></div>
+      <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button id="view-modal-copy-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-un-navy text-xs sm:text-sm font-semibold">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>전문 복사</span>
+        </button>
+        <button id="view-modal-close-btn" type="button" class="px-4 py-2 rounded-lg bg-un-navy hover:bg-un-deep text-white text-xs sm:text-sm font-semibold">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 서버 저장 연설문 삭제 확인 모달 -->
+  <div id="delete-speech-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+      <h3 id="delete-modal-title" class="font-bold text-slate-900 text-lg mb-2">저장된 연설문을 삭제할까요?</h3>
+      <p id="delete-modal-desc" class="text-sm text-slate-600 mb-5">삭제된 연설문은 되돌릴 수 없습니다.</p>
+      <div class="flex justify-end gap-2">
+        <button id="delete-cancel-btn" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">취소</button>
+        <button id="delete-confirm-btn" type="button" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">삭제</button>
       </div>
     </div>
   </div>
@@ -1928,6 +2054,536 @@
         });
       }
 
+
+      // ================================================================
+      // Supabase 오상고 로그인 & 기조연설문 서버 저장/열람 연동
+      // ================================================================
+      const SUPABASE_URL = 'https://yvjhmmdzfkkyrtvmolrx.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_w072MEntNlR_DK9hhsUmOw_rG-r1p53';
+      const ALLOWED_DOMAIN = '@osang.hs.kr';
+      const ADMIN_EMAIL = 'ahder@osang.hs.kr';
+
+      let sbClient = null;
+      let currentUser = null;
+      let speechesCache = [];
+      let editingSpeechId = null;
+      let pendingDeleteId = null;
+      let viewingSpeechText = '';
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatKstDate(isoStr) {
+        if (!isoStr) return '';
+        try {
+          const d = new Date(isoStr);
+          return d.toLocaleString('ko-KR', {
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          });
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function isAdminUser(user) {
+        return Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+      }
+
+      function canManageSpeech(row) {
+        if (!currentUser || !row) return false;
+        return row.user_id === currentUser.id || isAdminUser(currentUser);
+      }
+
+      function initSupabaseClient() {
+        try {
+          if (window.supabase && typeof window.supabase.createClient === 'function') {
+            sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          }
+        } catch (e) {
+          sbClient = null;
+        }
+      }
+
+      function updateAuthUI() {
+        const navLoginBtn = document.getElementById('nav-login-btn');
+        const navUserBox = document.getElementById('nav-user-box');
+        const navUserLabel = document.getElementById('nav-user-label');
+        const builderBanner = document.getElementById('builder-auth-banner');
+        const builderAuthText = document.getElementById('builder-auth-text');
+        const builderLoginBtn = document.getElementById('builder-login-btn');
+        const lockedEl = document.getElementById('speeches-locked');
+        const boardEl = document.getElementById('speeches-board');
+        const countBadge = document.getElementById('speeches-count-badge');
+
+        if (currentUser) {
+          const displayName = (currentUser.user_metadata && (currentUser.user_metadata.full_name || currentUser.user_metadata.name)) || currentUser.email.split('@')[0];
+          const adminTag = isAdminUser(currentUser) ? ' (관리자)' : '';
+
+          if (navLoginBtn) navLoginBtn.classList.add('hidden');
+          if (navUserBox) {
+            navUserBox.classList.remove('hidden');
+            navUserBox.classList.add('flex');
+          }
+          if (navUserLabel) navUserLabel.textContent = displayName + adminTag;
+
+          if (builderBanner) {
+            builderBanner.className = 'rounded-xl bg-emerald-50/80 border border-emerald-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm';
+          }
+          if (builderAuthText) {
+            builderAuthText.innerHTML = '<strong>' + escapeHtml(displayName + adminTag) + '</strong> (' + escapeHtml(currentUser.email) + ') 로그인됨 · 아래 버튼으로 서버에 저장할 수 있습니다.';
+          }
+          if (builderLoginBtn) builderLoginBtn.classList.add('hidden');
+
+          if (lockedEl) lockedEl.classList.add('hidden');
+          if (boardEl) boardEl.classList.remove('hidden');
+          if (countBadge) countBadge.classList.remove('hidden');
+        } else {
+          if (navLoginBtn) navLoginBtn.classList.remove('hidden');
+          if (navUserBox) {
+            navUserBox.classList.add('hidden');
+            navUserBox.classList.remove('flex');
+          }
+          if (builderBanner) {
+            builderBanner.className = 'rounded-xl bg-sky-50/80 border border-sky-200/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs sm:text-sm';
+          }
+          if (builderAuthText) {
+            builderAuthText.innerHTML = '오상고 계정(<strong>@osang.hs.kr</strong>)으로 로그인하면 작성한 연설문을 서버에 저장·수정할 수 있습니다.';
+          }
+          if (builderLoginBtn) builderLoginBtn.classList.remove('hidden');
+
+          if (lockedEl) lockedEl.classList.remove('hidden');
+          if (boardEl) boardEl.classList.add('hidden');
+          if (countBadge) countBadge.classList.add('hidden');
+          cancelEditMode(true);
+        }
+      }
+
+      async function signInWithOsang() {
+        if (!sbClient) {
+          showToast('네트워크 연결 상태를 확인해 주세요.');
+          return;
+        }
+        try {
+          const redirectUrl = window.location.origin + window.location.pathname;
+          const res = await sbClient.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+              redirectTo: redirectUrl,
+              queryParams: {
+                hd: 'osang.hs.kr',
+                prompt: 'select_account'
+              }
+            }
+          });
+          if (res.error) {
+            showToast('로그인 시작 중 오류가 발생했습니다: ' + res.error.message);
+          }
+        } catch (e) {
+          showToast('현재 환경에서는 Google 로그인 창을 열 수 없습니다. 배포된 사이트에서 이용해 주세요.');
+        }
+      }
+
+      async function signOutOsang() {
+        if (!sbClient) return;
+        try {
+          await sbClient.auth.signOut();
+          currentUser = null;
+          speechesCache = [];
+          updateAuthUI();
+          showToast('로그아웃되었습니다.');
+        } catch (e) {
+          showToast('로그아웃 처리 중 오류가 발생했습니다.');
+        }
+      }
+
+      async function handleSession(session) {
+        const user = session && session.user ? session.user : null;
+        if (user) {
+          const email = (user.email || '').toLowerCase();
+          if (!email.endsWith(ALLOWED_DOMAIN)) {
+            if (sbClient) {
+              try { await sbClient.auth.signOut(); } catch (e) {}
+            }
+            currentUser = null;
+            updateAuthUI();
+            showToast('오상고 계정(@osang.hs.kr)으로만 로그인할 수 있습니다.');
+            return;
+          }
+          currentUser = user;
+          updateAuthUI();
+          await loadSpeeches();
+        } else {
+          currentUser = null;
+          updateAuthUI();
+        }
+      }
+
+      async function loadSpeeches() {
+        if (!sbClient || !currentUser) return;
+        const listEl = document.getElementById('speeches-list');
+        if (listEl) {
+          listEl.innerHTML = '<div class="md:col-span-2 text-center py-8 text-sm text-slate-400">제출된 기조연설문을 불러오는 중...</div>';
+        }
+        try {
+          const res = await sbClient
+            .from('osmun_speeches')
+            .select('*')
+            .order('updated_at', { ascending: false });
+          if (res.error) {
+            if (listEl) {
+              listEl.innerHTML = '<div class="md:col-span-2 text-center py-8 text-sm text-rose-600">목록을 불러오지 못했습니다: ' + escapeHtml(res.error.message) + '</div>';
+            }
+            return;
+          }
+          speechesCache = res.data || [];
+          renderSpeeches();
+        } catch (e) {
+          if (listEl) {
+            listEl.innerHTML = '<div class="md:col-span-2 text-center py-8 text-sm text-slate-500">서버 연결에 실패했습니다. 잠시 후 새로고침을 눌러주세요.</div>';
+          }
+        }
+      }
+
+      function renderSpeeches() {
+        const listEl = document.getElementById('speeches-list');
+        const countBadge = document.getElementById('speeches-count-badge');
+        const searchEl = document.getElementById('speeches-search');
+        const mineEl = document.getElementById('speeches-mine-toggle');
+        if (!listEl) return;
+
+        if (countBadge) {
+          countBadge.textContent = '총 ' + speechesCache.length + '건 제출됨';
+        }
+
+        const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+        const onlyMine = Boolean(mineEl && mineEl.checked);
+
+        const filtered = speechesCache.filter(function (row) {
+          if (onlyMine && (!currentUser || row.user_id !== currentUser.id)) return false;
+          if (!q) return true;
+          const hay = ((row.country || '') + ' ' + (row.delegates || '') + ' ' + (row.author_name || '') + ' ' + (row.author_email || '')).toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML =
+            '<div class="md:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">' +
+              (speechesCache.length === 0
+                ? '아직 제출된 기조연설문이 없습니다. 위 작성 도우미에서 첫 번째 연설문을 저장해 보세요!'
+                : '검색 조건에 맞는 기조연설문이 없습니다.') +
+            '</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (row) {
+          const manageable = canManageSpeech(row);
+          const isMine = currentUser && row.user_id === currentUser.id;
+          const previewText = (row.full_text || '').replace(/\s+/g, ' ').trim();
+          const shortPreview = previewText.length > 130 ? previewText.slice(0, 130) + '…' : previewText;
+          const charLen = (row.full_text || '').length;
+
+          return (
+            '<article class="bg-white rounded-2xl border ' + (isMine ? 'border-un-blue/50 ring-1 ring-sky-100' : 'border-slate-200') + ' p-5 shadow-sm flex flex-col justify-between gap-3.5">' +
+              '<div>' +
+                '<div class="flex items-start justify-between gap-2 mb-2">' +
+                  '<div class="min-w-0">' +
+                    '<div class="flex items-center gap-2 flex-wrap">' +
+                      '<h3 class="font-extrabold text-un-navy text-base sm:text-lg">' + escapeHtml(row.country || '국가 미입력') + '</h3>' +
+                      (isMine ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">내 작성글</span>' : '') +
+                    '</div>' +
+                    '<div class="text-xs text-slate-600 mt-0.5">' +
+                      (row.delegates ? '대표단: ' + escapeHtml(row.delegates) + ' · ' : '') +
+                      '작성자: ' + escapeHtml(row.author_name || row.author_email) +
+                    '</div>' +
+                  '</div>' +
+                  '<span class="text-[11px] font-medium text-slate-400 shrink-0">' + escapeHtml(formatKstDate(row.updated_at)) + '</span>' +
+                '</div>' +
+                '<p class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50 rounded-xl p-3 border border-slate-100">' +
+                  escapeHtml(shortPreview || '(본문 내용 없음)') +
+                '</p>' +
+              '</div>' +
+              '<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">' +
+                '<span class="text-[11px] text-slate-400">' + charLen.toLocaleString('ko-KR') + '자</span>' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<button type="button" data-view-id="' + escapeHtml(row.id) + '" class="speech-view-btn px-3 py-1.5 rounded-lg bg-un-slate hover:bg-sky-100 text-un-navy text-xs font-semibold transition-colors">전문 보기</button>' +
+                  (manageable
+                    ? '<button type="button" data-edit-id="' + escapeHtml(row.id) + '" class="speech-edit-btn px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition-colors">수정</button>' +
+                      '<button type="button" data-del-id="' + escapeHtml(row.id) + '" class="speech-del-btn px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition-colors">삭제</button>'
+                    : '') +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        listEl.querySelectorAll('.speech-view-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-view-id');
+            const row = speechesCache.find(function (r) { return r.id === id; });
+            if (row) openSpeechViewModal(row);
+          });
+        });
+
+        listEl.querySelectorAll('.speech-edit-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-edit-id');
+            const row = speechesCache.find(function (r) { return r.id === id; });
+            if (row) startEditSpeech(row);
+          });
+        });
+
+        listEl.querySelectorAll('.speech-del-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-del-id');
+            const row = speechesCache.find(function (r) { return r.id === id; });
+            if (row) openDeleteSpeechModal(row);
+          });
+        });
+      }
+
+      function startEditSpeech(row) {
+        editingSpeechId = row.id;
+        if (countryInput) countryInput.value = row.country || '';
+        if (delegatesInput) delegatesInput.value = row.delegates || '';
+        if (partInputs[0]) partInputs[0].value = row.part1 || '';
+        if (partInputs[1]) partInputs[1].value = row.part2 || '';
+        if (partInputs[2]) partInputs[2].value = row.part3 || '';
+        if (partInputs[3]) partInputs[3].value = row.part4 || '';
+        updateSpeechStats();
+
+        const editBanner = document.getElementById('edit-mode-banner');
+        const editLabel = document.getElementById('edit-mode-label');
+        const saveBtnLabel = document.getElementById('save-speech-btn-label');
+        if (editBanner) editBanner.classList.remove('hidden');
+        if (editLabel) editLabel.textContent = (row.country || '연설문') + ' 저장본을 수정하는 중입니다.';
+        if (saveBtnLabel) saveBtnLabel.textContent = '수정 내용 저장';
+
+        const builderEl = document.getElementById('builder');
+        if (builderEl) builderEl.scrollIntoView({ behavior: 'smooth' });
+        showToast('저장된 연설문을 불러왔습니다. 수정 후 저장 버튼을 눌러주세요.');
+      }
+
+      function cancelEditMode(silent) {
+        editingSpeechId = null;
+        const editBanner = document.getElementById('edit-mode-banner');
+        const saveBtnLabel = document.getElementById('save-speech-btn-label');
+        if (editBanner) editBanner.classList.add('hidden');
+        if (saveBtnLabel) saveBtnLabel.textContent = '서버에 저장하기';
+        if (!silent) showToast('새 기조연설문 작성 모드로 전환되었습니다.');
+      }
+
+      async function saveSpeechToServer() {
+        if (!currentUser) {
+          showToast('먼저 오상고 계정(@osang.hs.kr)으로 로그인해 주세요.');
+          await signInWithOsang();
+          return;
+        }
+        const country = countryInput ? countryInput.value.trim() : '';
+        const delegates = delegatesInput ? delegatesInput.value.trim() : '';
+        const p1 = partInputs[0] ? partInputs[0].value.trim() : '';
+        const p2 = partInputs[1] ? partInputs[1].value.trim() : '';
+        const p3 = partInputs[2] ? partInputs[2].value.trim() : '';
+        const p4 = partInputs[3] ? partInputs[3].value.trim() : '';
+        const fullText = buildFullSpeechText().trim();
+
+        if (!country) {
+          showToast('배정 국가명을 먼저 입력해 주세요.');
+          if (countryInput) countryInput.focus();
+          return;
+        }
+        if (!p1 && !p2 && !p3 && !p4) {
+          showToast('기조연설문 본문을 최소 1개 단락 이상 작성해 주세요.');
+          if (partInputs[0]) partInputs[0].focus();
+          return;
+        }
+
+        const saveBtn = document.getElementById('save-speech-btn');
+        if (saveBtn) saveBtn.disabled = true;
+
+        try {
+          const authorName = (currentUser.user_metadata && (currentUser.user_metadata.full_name || currentUser.user_metadata.name)) || currentUser.email.split('@')[0];
+          if (editingSpeechId) {
+            const res = await sbClient
+              .from('osmun_speeches')
+              .update({
+                country: country,
+                delegates: delegates,
+                part1: p1,
+                part2: p2,
+                part3: p3,
+                part4: p4,
+                full_text: fullText
+              })
+              .eq('id', editingSpeechId);
+            if (res.error) {
+              showToast('수정 저장 실패: ' + res.error.message);
+            } else {
+              cancelEditMode(true);
+              showToast(country + ' 기조연설문이 수정되었습니다!');
+              await loadSpeeches();
+            }
+          } else {
+            const res = await sbClient
+              .from('osmun_speeches')
+              .insert([{
+                user_id: currentUser.id,
+                author_email: currentUser.email,
+                author_name: authorName,
+                country: country,
+                delegates: delegates,
+                part1: p1,
+                part2: p2,
+                part3: p3,
+                part4: p4,
+                full_text: fullText
+              }]);
+            if (res.error) {
+              showToast('저장 실패: ' + res.error.message);
+            } else {
+              showToast(country + ' 기조연설문이 서버에 저장되었습니다!');
+              await loadSpeeches();
+              const speechesEl = document.getElementById('speeches');
+              if (speechesEl) speechesEl.scrollIntoView({ behavior: 'smooth' });
+            }
+          }
+        } catch (e) {
+          showToast('저장 중 네트워크 오류가 발생했습니다.');
+        } finally {
+          if (saveBtn) saveBtn.disabled = false;
+        }
+      }
+
+      function openSpeechViewModal(row) {
+        const modal = document.getElementById('speech-view-modal');
+        const titleEl = document.getElementById('view-modal-title');
+        const metaEl = document.getElementById('view-modal-meta');
+        const bodyEl = document.getElementById('view-modal-body');
+        if (!modal) return;
+        viewingSpeechText = row.full_text || '';
+        if (titleEl) titleEl.textContent = (row.country || '국가 미입력') + ' 기조연설문';
+        if (metaEl) {
+          metaEl.textContent = (row.delegates ? '대표단: ' + row.delegates + ' · ' : '') +
+            '작성자: ' + (row.author_name || row.author_email) +
+            ' · 수정: ' + formatKstDate(row.updated_at);
+        }
+        if (bodyEl) bodyEl.textContent = viewingSpeechText || '(내용이 없습니다)';
+        modal.classList.remove('hidden');
+      }
+
+      function openDeleteSpeechModal(row) {
+        pendingDeleteId = row.id;
+        const modal = document.getElementById('delete-speech-modal');
+        const descEl = document.getElementById('delete-modal-desc');
+        if (descEl) {
+          descEl.textContent = '[' + (row.country || '기조연설문') + '] 저장본을 영구 삭제합니다. 삭제 후에는 되돌릴 수 없습니다.';
+        }
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      async function confirmDeleteSpeech() {
+        if (!sbClient || !pendingDeleteId) return;
+        const modal = document.getElementById('delete-speech-modal');
+        try {
+          const res = await sbClient.from('osmun_speeches').delete().eq('id', pendingDeleteId);
+          if (res.error) {
+            showToast('삭제 실패: ' + res.error.message);
+          } else {
+            if (editingSpeechId === pendingDeleteId) cancelEditMode(true);
+            showToast('기조연설문이 삭제되었습니다.');
+            await loadSpeeches();
+          }
+        } catch (e) {
+          showToast('삭제 처리 중 오류가 발생했습니다.');
+        } finally {
+          pendingDeleteId = null;
+          if (modal) modal.classList.add('hidden');
+        }
+      }
+
+      function bindSupabaseEvents() {
+        ['nav-login-btn', 'builder-login-btn', 'speeches-login-btn'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('click', signInWithOsang);
+        });
+        const logoutBtn = document.getElementById('nav-logout-btn');
+        if (logoutBtn) logoutBtn.addEventListener('click', signOutOsang);
+
+        const saveBtn = document.getElementById('save-speech-btn');
+        if (saveBtn) saveBtn.addEventListener('click', saveSpeechToServer);
+
+        const cancelEditBtn = document.getElementById('cancel-edit-btn');
+        if (cancelEditBtn) cancelEditBtn.addEventListener('click', function () { cancelEditMode(false); });
+
+        const searchEl = document.getElementById('speeches-search');
+        if (searchEl) searchEl.addEventListener('input', renderSpeeches);
+
+        const mineEl = document.getElementById('speeches-mine-toggle');
+        if (mineEl) mineEl.addEventListener('change', renderSpeeches);
+
+        const refreshBtn = document.getElementById('speeches-refresh-btn');
+        if (refreshBtn) refreshBtn.addEventListener('click', loadSpeeches);
+
+        const viewModal = document.getElementById('speech-view-modal');
+        ['view-modal-close-x', 'view-modal-close-btn'].forEach(function (id) {
+          const btn = document.getElementById(id);
+          if (btn && viewModal) {
+            btn.addEventListener('click', function () { viewModal.classList.add('hidden'); });
+          }
+        });
+        const viewCopyBtn = document.getElementById('view-modal-copy-btn');
+        if (viewCopyBtn) {
+          viewCopyBtn.addEventListener('click', function () {
+            if (!viewingSpeechText) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(viewingSpeechText).then(function () {
+                showToast('연설문 전문이 복사되었습니다!');
+              }).catch(function () { fallbackCopy(viewingSpeechText); });
+            } else {
+              fallbackCopy(viewingSpeechText);
+            }
+          });
+        }
+
+        const delModal = document.getElementById('delete-speech-modal');
+        const delCancelBtn = document.getElementById('delete-cancel-btn');
+        const delConfirmBtn = document.getElementById('delete-confirm-btn');
+        if (delCancelBtn && delModal) {
+          delCancelBtn.addEventListener('click', function () {
+            pendingDeleteId = null;
+            delModal.classList.add('hidden');
+          });
+        }
+        if (delConfirmBtn) {
+          delConfirmBtn.addEventListener('click', confirmDeleteSpeech);
+        }
+      }
+
+      async function initSupabaseAuth() {
+        initSupabaseClient();
+        bindSupabaseEvents();
+        updateAuthUI();
+        if (!sbClient) return;
+        try {
+          const res = await sbClient.auth.getSession();
+          await handleSession(res.data ? res.data.session : null);
+          sbClient.auth.onAuthStateChange(function (_event, session) {
+            handleSession(session);
+          });
+        } catch (e) {
+          // 오프라인/프리뷰 환경에서는 비로그인 상태 유지
+        }
+      }
+
       // 초기 렌더링
       renderConfirmedCountries();
       renderFlow();
@@ -1935,6 +2591,7 @@
       loadDraft();
       renderTimer();
       loadChecklist();
+      initSupabaseAuth();
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
       }
