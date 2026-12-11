@@ -1096,19 +1096,50 @@
               </div>
             </div>
 
-            <!-- 최종 채택 결의안 자동 완성 보드 -->
+            <!-- 현재 상정 결의안 통과 조항 미리보기 & 최종 확정 버튼 -->
             <div id="final-adopted-panel" class="hidden bg-emerald-50/70 rounded-2xl border-2 border-emerald-300 p-5 sm:p-6 shadow-sm space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">FINAL ADOPTED RESOLUTION</span>
-                  <h4 id="final-adopted-title" class="font-extrabold text-un-navy text-base sm:text-lg">최종 채택 결의안 (통과 조항 자동 취합)</h4>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">PASSED CLAUSES PREVIEW</span>
+                  <h4 id="final-adopted-title" class="font-extrabold text-un-navy text-base sm:text-lg">통과 조항 미리보기</h4>
                 </div>
-                <button id="final-adopted-copy-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm">
-                  <i data-lucide="copy" class="w-4 h-4"></i>
-                  <span>최종 결의안 복사</span>
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="final-confirm-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-un-navy hover:bg-un-deep text-white text-xs sm:text-sm font-bold transition-colors shadow-sm">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>최종 결의안 확정 (포함)</span>
+                  </button>
+                  <button id="final-adopted-copy-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>현재 결의안 복사</span>
+                  </button>
+                </div>
               </div>
               <div id="final-adopted-body" class="bg-white rounded-xl border border-emerald-200 p-4 sm:p-5 text-sm sm:text-base text-slate-800 leading-relaxed whitespace-pre-line"></div>
+            </div>
+
+            <!-- 제6회 OSMUN 통합 최종 채택 결의안 (확정 누적 보드 · 번호 자동 이어붙이기) -->
+            <div id="master-final-panel" class="bg-un-navy rounded-2xl border-2 border-un-blue p-5 sm:p-6 shadow-lg space-y-4 text-white">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">OFFICIAL MASTER FINAL RESOLUTION</span>
+                  <h4 id="master-final-title" class="font-extrabold text-white text-base sm:text-xl flex items-center gap-2 mt-0.5">
+                    <i data-lucide="scroll-text" class="w-5 h-5 text-sky-300"></i>
+                    <span>제6회 OSMUN 최종 채택 결의안 (확정 누적본)</span>
+                  </h4>
+                  <p class="text-xs text-sky-200/90 mt-0.5">
+                    위에서 <strong>[최종 결의안 확정 (포함)]</strong>을 누르면 기존 조항 다음 번호(1, 2, 3...)로 자동 누적됩니다.
+                  </p>
+                </div>
+                <button id="master-final-copy-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs sm:text-sm font-bold transition-colors shadow-sm">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                  <span>최종 결의안 전체 복사</span>
+                </button>
+              </div>
+              <div id="master-final-list" class="space-y-3">
+                <div class="rounded-xl bg-white/10 border border-white/15 p-4 text-xs sm:text-sm text-sky-100 text-center">
+                  아직 최종 확정된 조항이 없습니다. 표결이 통과된 결의안에서 <strong>[최종 결의안 확정 (포함)]</strong> 버튼을 눌러 누적해 주세요.
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -2373,6 +2404,9 @@
       let selectedVoteResId = null;
       let votePollTimer = null;
       let finalAdoptedTextCache = '';
+      let finalClausesCache = [];
+      let currentAdoptedDraft = null;
+      let masterFinalTextCache = '';
       let staffTestMode = localStorage.getItem('osmun_staff_test_mode') === '1';
       let staffTestCountry = localStorage.getItem('osmun_staff_test_country') || '대한민국';
       let staffTestThreshold = parseInt(localStorage.getItem('osmun_staff_test_threshold') || '2', 10) || 2;
@@ -2511,6 +2545,8 @@
           consentsCache = [];
           voteSessionsCache = [];
           votesCache = [];
+          finalClausesCache = [];
+          currentAdoptedDraft = null;
           selectedVoteResId = null;
           stopVotePolling();
           updateAuthUI();
@@ -3605,12 +3641,14 @@
       async function loadVoteData(silent) {
         if (!sbClient || !currentUser) return;
         try {
-          const [sRes, vRes] = await Promise.all([
+          const [sRes, vRes, fRes] = await Promise.all([
             sbClient.from('osmun_vote_sessions').select('*').order('updated_at', { ascending: false }),
-            sbClient.from('osmun_votes').select('*')
+            sbClient.from('osmun_votes').select('*'),
+            sbClient.from('osmun_final_clauses').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })
           ]);
           if (!sRes.error && sRes.data) voteSessionsCache = sRes.data;
           if (!vRes.error && vRes.data) votesCache = vRes.data;
+          if (!fRes.error && fRes.data) finalClausesCache = fRes.data;
 
           // 진행 중인 표결이 있으면 해당 결의안을 자동 선택
           const openSess = voteSessionsCache.find(function (s) { return s.status === 'open'; });
@@ -3855,6 +3893,7 @@
 
         const clauses = Array.isArray(targetRes.clauses) ? targetRes.clauses : [];
         const adoptedLines = [];
+        const adoptedStructured = [];
 
         const clausesHtml = clauses.map(function (cl, cIdx) {
           const mainKey = 'c' + cIdx;
@@ -3877,6 +3916,7 @@
 
           const subs = Array.isArray(cl.subs) ? cl.subs : [];
           const adoptedSubLines = [];
+          const adoptedSubRaw = [];
 
           const subsHtml = subs.map(function (subText, sIdx) {
             const letter = subLabel(sIdx);
@@ -3892,6 +3932,7 @@
 
             if (mainStatus === 'passed' && subStatus === 'passed') {
               adoptedSubLines.push('   ' + subFullText);
+              adoptedSubRaw.push(subText);
             }
 
             let rightControl = '';
@@ -3917,6 +3958,7 @@
 
           if (mainStatus === 'passed') {
             adoptedLines.push([mainText].concat(adoptedSubLines).join('\n'));
+            adoptedStructured.push({ main: (cl.main || '').trim(), subs: adoptedSubRaw });
           }
 
           return (
@@ -3959,7 +4001,8 @@
           });
         });
 
-        // 3) 최종 채택 결의안 자동 완성 보드 업데이트
+        // 3) 현재 상정 결의안 통과 조항 미리보기 & 확정 버튼 업데이트
+        const confirmBtn = document.getElementById('final-confirm-btn');
         if (finalPanel && finalTitle && finalBody) {
           if (adoptedLines.length > 0) {
             const rowConsents = consentsCache.filter(function (c) { return c.resolution_id === targetRes.id; });
@@ -3968,18 +4011,180 @@
                 return rowConsents.some(function (x) { return x.country === c; });
               })
             );
+            const nextStartNum = finalClausesCache.length + 1;
+            const previewLines = adoptedStructured.map(function (item, idx) {
+              const num = nextStartNum + idx;
+              const subLines = item.subs.map(function (st, sIdx) {
+                return '   ' + subLabel(sIdx) + '. ' + st;
+              });
+              return [num + '. ' + item.main].concat(subLines).join('\n');
+            });
+            currentAdoptedDraft = {
+              resolution_id: targetRes.id,
+              resolution_title: targetRes.title || '',
+              coalition_text: confirmedNames.join(', '),
+              clauses: adoptedStructured
+            };
             finalAdoptedTextCache =
-              '[제6회 OSMUN 최종 채택 결의안]\n' +
+              '[제6회 OSMUN 통과 조항 미리보기]\n' +
               '제목 : ' + (targetRes.title || '') + '\n' +
               '연합체(발의·동의국) : ' + confirmedNames.join(', ') + '\n\n' +
-              adoptedLines.join('\n\n');
-            finalTitle.textContent = targetRes.title + ' — 최종 채택 조항 (' + adoptedLines.length + '개 조항 통과)';
+              previewLines.join('\n\n');
+            finalTitle.textContent = targetRes.title + ' — 통과 조항 (' + adoptedLines.length + '개 · 확정 시 ' + nextStartNum + '번부터 포함)';
             finalBody.textContent = finalAdoptedTextCache;
             finalPanel.classList.remove('hidden');
+            if (confirmBtn) {
+              if (staffMode) {
+                confirmBtn.classList.remove('hidden');
+              } else {
+                confirmBtn.classList.add('hidden');
+              }
+            }
           } else {
+            currentAdoptedDraft = null;
             finalAdoptedTextCache = '';
             finalPanel.classList.add('hidden');
           }
+        }
+
+        // 4) 통합 최종 채택 결의안 (확정 누적 보드) 렌더링
+        renderMasterFinalPanel();
+      }
+
+      function renderMasterFinalPanel() {
+        const listEl = document.getElementById('master-final-list');
+        const titleEl = document.getElementById('master-final-title');
+        if (!listEl) return;
+        const staffMode = isStaffOrAdmin();
+
+        if (!finalClausesCache || finalClausesCache.length === 0) {
+          masterFinalTextCache = '';
+          if (titleEl) {
+            titleEl.innerHTML = '<i data-lucide="scroll-text" class="w-5 h-5 text-sky-300"></i><span>제6회 OSMUN 최종 채택 결의안 (확정 누적본 · 0개 조항)</span>';
+          }
+          listEl.innerHTML =
+            '<div class="rounded-xl bg-white/10 border border-white/15 p-4 text-xs sm:text-sm text-sky-100 text-center">' +
+              '아직 최종 확정된 조항이 없습니다. 표결이 통과된 결의안에서 <strong>[최종 결의안 확정 (포함)]</strong> 버튼을 눌러 누적해 주세요.' +
+            '</div>';
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        const textBlocks = [];
+        const cardsHtml = finalClausesCache.map(function (row, idx) {
+          const seqNum = idx + 1;
+          const subs = Array.isArray(row.sub_items) ? row.sub_items : [];
+          const subTextLines = subs.map(function (st, sIdx) {
+            return '   ' + subLabel(sIdx) + '. ' + st;
+          });
+          textBlocks.push([seqNum + '. ' + row.main_text].concat(subTextLines).join('\n'));
+
+          const subsHtml = subs.map(function (st, sIdx) {
+            return '<div class="pl-5 text-xs sm:text-sm text-slate-700 leading-relaxed"><strong class="text-un-blue mr-1">' + subLabel(sIdx) + '.</strong>' + escapeHtml(st) + '</div>';
+          }).join('');
+
+          return (
+            '<div class="rounded-xl bg-white text-slate-900 p-4 sm:p-5 border border-sky-200 shadow-xs space-y-2">' +
+              '<div class="flex flex-wrap items-start justify-between gap-2">' +
+                '<div class="text-sm sm:text-base font-extrabold text-un-navy leading-relaxed flex-1 min-w-[200px]">' +
+                  '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-un-navy text-white text-xs font-extrabold mr-2 align-middle">' + seqNum + '</span>' +
+                  escapeHtml(row.main_text) +
+                '</div>' +
+                '<div class="flex items-center gap-1.5 shrink-0">' +
+                  '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-un-navy border border-sky-200">' + escapeHtml(row.coalition_text || row.resolution_title || '채택') + '</span>' +
+                  (staffMode
+                    ? '<button type="button" data-del-final-id="' + escapeHtml(row.id) + '" class="del-final-clause-btn px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition-colors">제외</button>'
+                    : '') +
+                '</div>' +
+              '</div>' +
+              (subsHtml ? '<div class="space-y-1 pt-1">' + subsHtml + '</div>' : '') +
+            '</div>'
+          );
+        }).join('');
+
+        masterFinalTextCache =
+          '[2026학년도 제6회 OSMUN 최종 채택 결의안]\n' +
+          '의제 : 플라스틱 오염을 줄이기 위한 국제 협약\n\n' +
+          textBlocks.join('\n\n');
+
+        if (titleEl) {
+          titleEl.innerHTML = '<i data-lucide="scroll-text" class="w-5 h-5 text-sky-300"></i><span>제6회 OSMUN 최종 채택 결의안 (총 ' + finalClausesCache.length + '개 조항 확정)</span>';
+        }
+        listEl.innerHTML = cardsHtml;
+
+        listEl.querySelectorAll('.del-final-clause-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            removeFinalClause(btn.getAttribute('data-del-final-id'));
+          });
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      async function confirmAdoptedClausesToMaster() {
+        if (!sbClient || !currentUser || !isStaffOrAdmin()) {
+          showToast('최종 결의안 확정은 의장단·사무국 또는 관리자만 가능합니다.');
+          return;
+        }
+        if (!currentAdoptedDraft || !currentAdoptedDraft.clauses || currentAdoptedDraft.clauses.length === 0) {
+          showToast('확정할 통과 조항이 없습니다.');
+          return;
+        }
+        try {
+          let maxOrder = 0;
+          finalClausesCache.forEach(function (r) {
+            if (typeof r.sort_order === 'number' && r.sort_order > maxOrder) maxOrder = r.sort_order;
+          });
+
+          const toInsert = [];
+          currentAdoptedDraft.clauses.forEach(function (cl) {
+            const exists = finalClausesCache.some(function (r) {
+              return r.resolution_id === currentAdoptedDraft.resolution_id && r.main_text === cl.main;
+            });
+            if (!exists) {
+              maxOrder += 1;
+              toInsert.push({
+                resolution_id: currentAdoptedDraft.resolution_id,
+                resolution_title: currentAdoptedDraft.resolution_title,
+                coalition_text: currentAdoptedDraft.coalition_text,
+                main_text: cl.main,
+                sub_items: cl.subs || [],
+                sort_order: maxOrder,
+                confirmed_by_email: currentUser.email
+              });
+            }
+          });
+
+          if (toInsert.length === 0) {
+            showToast('이미 최종 결의안에 모두 포함된 조항입니다.');
+            return;
+          }
+
+          const res = await sbClient.from('osmun_final_clauses').insert(toInsert);
+          if (res.error) {
+            showToast('최종 결의안 확정 실패: ' + res.error.message);
+            return;
+          }
+          showToast(toInsert.length + '개 조항이 최종 채택 결의안에 누적 확정되었습니다!');
+          await loadVoteData();
+          const masterEl = document.getElementById('master-final-panel');
+          if (masterEl) masterEl.scrollIntoView({ behavior: 'smooth' });
+        } catch (e) {
+          showToast('최종 결의안 확정 중 오류가 발생했습니다.');
+        }
+      }
+
+      async function removeFinalClause(clauseId) {
+        if (!sbClient || !currentUser || !isStaffOrAdmin() || !clauseId) return;
+        try {
+          const res = await sbClient.from('osmun_final_clauses').delete().eq('id', clauseId);
+          if (res.error) {
+            showToast('조항 제외 실패: ' + res.error.message);
+            return;
+          }
+          showToast('선택한 조항을 최종 결의안에서 제외했습니다. (번호 자동 재정렬)');
+          await loadVoteData();
+        } catch (e) {
+          showToast('조항 제외 중 오류가 발생했습니다.');
         }
       }
 
@@ -4029,6 +4234,28 @@
 
         const voteRefreshBtn = document.getElementById('vote-refresh-btn');
         if (voteRefreshBtn) voteRefreshBtn.addEventListener('click', function () { loadVoteData(false); showToast('표결 현황을 새로고침했습니다.'); });
+
+        const finalConfirmBtn = document.getElementById('final-confirm-btn');
+        if (finalConfirmBtn) {
+          finalConfirmBtn.addEventListener('click', confirmAdoptedClausesToMaster);
+        }
+
+        const masterCopyBtn = document.getElementById('master-final-copy-btn');
+        if (masterCopyBtn) {
+          masterCopyBtn.addEventListener('click', function () {
+            if (!masterFinalTextCache) {
+              showToast('아직 확정된 최종 결의안 조항이 없습니다.');
+              return;
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(masterFinalTextCache).then(function () {
+                showToast('통합 최종 채택 결의안 전체가 복사되었습니다!');
+              }).catch(function () { fallbackCopy(masterFinalTextCache); });
+            } else {
+              fallbackCopy(masterFinalTextCache);
+            }
+          });
+        }
 
         const finalCopyBtn = document.getElementById('final-adopted-copy-btn');
         if (finalCopyBtn) {
