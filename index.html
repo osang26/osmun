@@ -105,6 +105,13 @@
     .sim-pop {
       animation: simPopIn 0.45s ease-out forwards;
     }
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: viewFadeIn 0.22s ease-out forwards;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-sky-200 selection:text-un-navy">
@@ -112,7 +119,7 @@
   <!-- 상단 고정 내비게이션 -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <a href="#top" class="flex items-center gap-2.5 group shrink-0">
+      <a href="#home" data-view-target="home" class="nav-view-trigger flex items-center gap-2.5 group shrink-0">
         <div class="w-9 h-9 rounded-lg bg-un-navy flex items-center justify-center shadow-sm group-hover:bg-un-deep transition-colors">
           <!-- UN 월계관·지구본 모티프 인라인 SVG -->
           <svg class="w-5 h-5 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -129,14 +136,15 @@
         </div>
       </a>
 
-      <!-- 데스크톱 메뉴 -->
+      <!-- 데스크톱 메뉴 (창 전환 탭) -->
       <nav class="hidden md:flex items-center gap-1" aria-label="주요 섹션">
-        <a href="#flow" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-un-navy hover:bg-slate-100 transition-colors">총회 흐름</a>
-        <a href="#issues" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-un-navy hover:bg-slate-100 transition-colors">의제·쟁점</a>
-        <a href="#speech-guide" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-un-navy hover:bg-slate-100 transition-colors">기조연설문</a>
-        <a href="#builder" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-un-navy hover:bg-slate-100 transition-colors">작성 도우미</a>
-        <a href="#speeches" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-un-navy hover:bg-slate-100 transition-colors">제출 열람실</a>
-        <a href="#rules" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-un-navy hover:bg-slate-100 transition-colors">결의안·체크리스트</a>
+        <a href="#home" data-view-target="home" class="nav-tab-btn nav-view-trigger px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-colors">홈</a>
+        <a href="#flow" data-view-target="flow" class="nav-tab-btn nav-view-trigger px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-colors">총회 흐름</a>
+        <a href="#issues" data-view-target="issues" class="nav-tab-btn nav-view-trigger px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-colors">의제·쟁점</a>
+        <a href="#speech-guide" data-view-target="speech-guide" class="nav-tab-btn nav-view-trigger px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-colors">기조연설문</a>
+        <a href="#builder" data-view-target="builder" class="nav-tab-btn nav-view-trigger px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-colors">작성 도우미</a>
+        <a href="#speeches" data-view-target="speeches" class="nav-tab-btn nav-view-trigger px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-colors">제출 열람실</a>
+        <a href="#rules" data-view-target="rules" class="nav-tab-btn nav-view-trigger px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-colors">결의안·체크리스트</a>
       </nav>
 
       <div class="flex items-center gap-2">
@@ -159,12 +167,13 @@
 
     <!-- 모바일 드롭다운 메뉴 -->
     <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1">
-      <a href="#flow" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">1. 총회 진행 흐름 (6단계)</a>
-      <a href="#issues" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">2. 의제 및 핵심 쟁점</a>
-      <a href="#speech-guide" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">3. 기조연설문 작성 가이드</a>
-      <a href="#builder" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">4. 연설문 작성 도우미 · 타이머</a>
-      <a href="#speeches" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">5. 제출된 기조연설문 열람실</a>
-      <a href="#rules" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">6. 결의안 · 표결 규칙 · 체크리스트</a>
+      <a href="#home" data-view-target="home" class="mobile-nav-link nav-view-trigger block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">홈 · 총회 안내 및 일정</a>
+      <a href="#flow" data-view-target="flow" class="mobile-nav-link nav-view-trigger block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">1. 총회 진행 흐름 (6단계)</a>
+      <a href="#issues" data-view-target="issues" class="mobile-nav-link nav-view-trigger block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">2. 의제 · 핵심 쟁점 · 15개국 명단</a>
+      <a href="#speech-guide" data-view-target="speech-guide" class="mobile-nav-link nav-view-trigger block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">3. 기조연설문 작성 가이드</a>
+      <a href="#builder" data-view-target="builder" class="mobile-nav-link nav-view-trigger block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">4. 연설문 작성 도우미 · 타이머</a>
+      <a href="#speeches" data-view-target="speeches" class="mobile-nav-link nav-view-trigger block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">5. 제출된 기조연설문 열람실</a>
+      <a href="#rules" data-view-target="rules" class="mobile-nav-link nav-view-trigger block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">6. 결의안 · 표결 규칙 · 체크리스트</a>
     </div>
   </header>
 
@@ -186,13 +195,17 @@
       </p>
 
       <div class="flex flex-wrap gap-3 mb-10">
-        <a href="#flow" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-un-blue hover:bg-sky-500 text-white font-semibold text-sm sm:text-base transition-colors shadow-lg shadow-sky-900/30">
+        <a href="#flow" data-view-target="flow" class="nav-view-trigger inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-un-blue hover:bg-sky-500 text-white font-semibold text-sm sm:text-base transition-colors shadow-lg shadow-sky-900/30">
           <i data-lucide="compass" class="w-4 h-4"></i>
           <span>총회 흐름 한눈에 보기</span>
         </a>
-        <a href="#speech-guide" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm sm:text-base transition-colors">
+        <a href="#speech-guide" data-view-target="speech-guide" class="nav-view-trigger inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm sm:text-base transition-colors">
           <i data-lucide="file-text" class="w-4 h-4"></i>
           <span>기조연설문 작성법 보기</span>
+        </a>
+        <a href="#builder" data-view-target="builder" class="nav-view-trigger inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500/90 hover:bg-emerald-500 text-white font-semibold text-sm sm:text-base transition-colors shadow-lg shadow-emerald-950/20">
+          <i data-lucide="pen-line" class="w-4 h-4"></i>
+          <span>연설문 작성 · 저장하기</span>
         </a>
       </div>
 
@@ -237,10 +250,68 @@
     </div>
   </section>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-16 sm:space-y-20">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 min-h-[60vh]">
+
+    <!-- 홈 바로가기 허브 -->
+    <section id="home-hub" class="view-panel">
+      <div class="mb-6">
+        <span class="inline-block text-xs font-bold tracking-wider uppercase text-un-blue mb-1">QUICK MENU</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-un-navy">원하는 메뉴를 선택해 바로 이동하세요</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">상단 탭 또는 아래 카드를 누르면 해당 화면으로 깔끔하게 전환됩니다.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <button type="button" data-view-target="flow" class="nav-view-trigger text-left bg-white rounded-2xl border border-slate-200 hover:border-un-blue hover:shadow-md p-5 transition-all group">
+          <div class="w-10 h-10 rounded-xl bg-sky-50 text-un-blue flex items-center justify-center mb-3 group-hover:bg-un-blue group-hover:text-white transition-colors">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <div class="font-extrabold text-un-navy text-base mb-1">1. 총회 흐름 (170분)</div>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">6단계 공식·비공식 회의 순서와 15개국 회의장 시뮬레이션을 확인합니다.</p>
+        </button>
+
+        <button type="button" data-view-target="issues" class="nav-view-trigger text-left bg-white rounded-2xl border border-slate-200 hover:border-un-blue hover:shadow-md p-5 transition-all group">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+            <i data-lucide="globe-2" class="w-5 h-5"></i>
+          </div>
+          <div class="font-extrabold text-un-navy text-base mb-1">2. 의제·쟁점 &amp; 15개국 명단</div>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">확정 15개국 대표단 명단(사전 접촉용)과 3대 핵심 쟁점·입장을 살펴봅니다.</p>
+        </button>
+
+        <button type="button" data-view-target="speech-guide" class="nav-view-trigger text-left bg-white rounded-2xl border border-slate-200 hover:border-un-blue hover:shadow-md p-5 transition-all group">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+            <i data-lucide="file-text" class="w-5 h-5"></i>
+          </div>
+          <div class="font-extrabold text-un-navy text-base mb-1">3. 기조연설문 작성 가이드</div>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">4단계 기조연설문 구조와 실제 예시 문장, 작성 핵심 포인트를 익힙니다.</p>
+        </button>
+
+        <button type="button" data-view-target="builder" class="nav-view-trigger text-left bg-white rounded-2xl border border-slate-200 hover:border-un-blue hover:shadow-md p-5 transition-all group">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+            <i data-lucide="pen-line" class="w-5 h-5"></i>
+          </div>
+          <div class="font-extrabold text-un-navy text-base mb-1">4. 작성 도우미 · 3분 타이머</div>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">연설문을 직접 작성하고 분량 예측·3분 연습 후 오상고 계정으로 서버에 저장합니다.</p>
+        </button>
+
+        <button type="button" data-view-target="speeches" class="nav-view-trigger text-left bg-white rounded-2xl border border-slate-200 hover:border-un-blue hover:shadow-md p-5 transition-all group">
+          <div class="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center mb-3 group-hover:bg-cyan-700 group-hover:text-white transition-colors">
+            <i data-lucide="folder-open" class="w-5 h-5"></i>
+          </div>
+          <div class="font-extrabold text-un-navy text-base mb-1">5. 제출된 기조연설문 열람실</div>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">오상고 계정 로그인 후 각국 대표단의 기조연설문을 열람하고 내 글을 수정합니다.</p>
+        </button>
+
+        <button type="button" data-view-target="rules" class="nav-view-trigger text-left bg-white rounded-2xl border border-slate-200 hover:border-un-blue hover:shadow-md p-5 transition-all group">
+          <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3 group-hover:bg-rose-600 group-hover:text-white transition-colors">
+            <i data-lucide="check-square" class="w-5 h-5"></i>
+          </div>
+          <div class="font-extrabold text-un-navy text-base mb-1">6. 결의안 · 표결 · 체크리스트</div>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">비공식 회의 결의안 작성 양식과 표결 규칙, 대사단 준비 체크리스트를 점검합니다.</p>
+        </button>
+      </div>
+    </section>
 
     <!-- 섹션 1: 모의 UN 전체 흐름 (인터랙티브 6단계) -->
-    <section id="flow" class="scroll-mt-20">
+    <section id="flow" class="view-panel hidden">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
           <span class="inline-block text-xs font-bold tracking-wider uppercase text-un-blue mb-1">CONFERENCE FLOW</span>
@@ -407,7 +478,7 @@
     </section>
 
     <!-- 섹션 2: 의제 핵심 쟁점 & 국가 유형별 입장 -->
-    <section id="issues" class="scroll-mt-20">
+    <section id="issues" class="view-panel hidden">
       <div class="mb-6">
         <span class="inline-block text-xs font-bold tracking-wider uppercase text-un-blue mb-1">AGENDA & PERSPECTIVES</span>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-un-navy">의제 핵심 쟁점과 국가별 입장 잡기</h2>
@@ -487,7 +558,7 @@
     </section>
 
     <!-- 섹션 3: 기조연설문 작성 완벽 가이드 -->
-    <section id="speech-guide" class="scroll-mt-20">
+    <section id="speech-guide" class="view-panel hidden">
       <div class="mb-6">
         <span class="inline-block text-xs font-bold tracking-wider uppercase text-un-blue mb-1">KEYNOTE SPEECH GUIDE</span>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-un-navy">기조연설문 작성법 (4단계 공식 구조)</h2>
@@ -619,7 +690,7 @@
     </section>
 
     <!-- 섹션 4: 인터랙티브 기조연설문 작성 도우미 & 3분 발표 타이머 -->
-    <section id="builder" class="scroll-mt-20">
+    <section id="builder" class="view-panel hidden">
       <div class="mb-6">
         <span class="inline-block text-xs font-bold tracking-wider uppercase text-un-blue mb-1">INTERACTIVE WORKSPACE</span>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-un-navy">기조연설문 작성 도우미 &amp; 3분 연습 타이머</h2>
@@ -798,7 +869,7 @@
 
 
     <!-- 섹션 4-2: 제출된 기조연설문 열람실 (오상고 계정 전용) -->
-    <section id="speeches" class="scroll-mt-20">
+    <section id="speeches" class="view-panel hidden">
       <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <span class="inline-block text-xs font-bold tracking-wider uppercase text-un-blue mb-1">OSANG ARCHIVE · LOGIN REQUIRED</span>
@@ -851,7 +922,7 @@
     </section>
 
     <!-- 섹션 5: 비공식 회의 · 결의안 · 표결 규칙 & 체크리스트 -->
-    <section id="rules" class="scroll-mt-20">
+    <section id="rules" class="view-panel hidden">
       <div class="mb-6">
         <span class="inline-block text-xs font-bold tracking-wider uppercase text-un-blue mb-1">RESOLUTIONS &amp; CHECKLIST</span>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-un-navy">결의안 작성 · 표결 규칙 &amp; 대사단 체크리스트</h2>
@@ -969,10 +1040,10 @@
         <div class="font-bold text-white">2026학년도 제6회 OSMUN (오상고등학교 모의 UN 총회)</div>
         <div class="text-slate-400 mt-0.5">일시: 2026년 12월 14일(월) 19:10 ~ 22:00 · 의제: 플라스틱 오염을 줄이기 위한 국제 협약</div>
       </div>
-      <a href="#top" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors">
+      <button id="scroll-top-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors">
         <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
         <span>맨 위로</span>
-      </a>
+      </button>
     </div>
   </footer>
 
@@ -2047,8 +2118,7 @@
             if (countryInput) countryInput.value = name;
             if (delegatesInput) delegatesInput.value = dels;
             updateSpeechStats();
-            const builderEl = document.getElementById('builder');
-            if (builderEl) builderEl.scrollIntoView({ behavior: 'smooth' });
+            switchView('builder');
             showToast(name + ' 대표단(' + dels + ')이 연설문 작성기에 입력되었습니다.');
           });
         });
@@ -2368,8 +2438,7 @@
         if (editLabel) editLabel.textContent = (row.country || '연설문') + ' 저장본을 수정하는 중입니다.';
         if (saveBtnLabel) saveBtnLabel.textContent = '수정 내용 저장';
 
-        const builderEl = document.getElementById('builder');
-        if (builderEl) builderEl.scrollIntoView({ behavior: 'smooth' });
+        switchView('builder');
         showToast('저장된 연설문을 불러왔습니다. 수정 후 저장 버튼을 눌러주세요.');
       }
 
@@ -2452,8 +2521,7 @@
             } else {
               showToast(country + ' 기조연설문이 서버에 저장되었습니다!');
               await loadSpeeches();
-              const speechesEl = document.getElementById('speeches');
-              if (speechesEl) speechesEl.scrollIntoView({ behavior: 'smooth' });
+              switchView('speeches');
             }
           }
         } catch (e) {
@@ -2584,6 +2652,123 @@
         }
       }
 
+
+      // ================================================================
+      // 창 전환(SPA 탭 뷰) 컨트롤러
+      // ================================================================
+      const VALID_VIEWS = ['home', 'flow', 'issues', 'speech-guide', 'builder', 'speeches', 'rules'];
+      let currentView = 'home';
+
+      function switchView(viewId, opts) {
+        if (VALID_VIEWS.indexOf(viewId) === -1) viewId = 'home';
+        const prevView = currentView;
+        currentView = viewId;
+
+        if (prevView === 'flow' && viewId !== 'flow') {
+          stopSimAuto();
+        }
+
+        const heroEl = document.getElementById('top');
+        const homeHub = document.getElementById('home-hub');
+        if (heroEl) heroEl.classList.toggle('hidden', viewId !== 'home');
+        if (homeHub) {
+          homeHub.classList.toggle('hidden', viewId !== 'home');
+          if (viewId === 'home') {
+            homeHub.classList.remove('view-enter');
+            void homeHub.offsetWidth;
+            homeHub.classList.add('view-enter');
+          }
+        }
+
+        ['flow', 'issues', 'speech-guide', 'builder', 'speeches', 'rules'].forEach(function (id) {
+          const sec = document.getElementById(id);
+          if (!sec) return;
+          const isActive = id === viewId;
+          sec.classList.toggle('hidden', !isActive);
+          if (isActive) {
+            sec.classList.remove('view-enter');
+            void sec.offsetWidth;
+            sec.classList.add('view-enter');
+          }
+        });
+
+        // 데스크톱 탭 활성 스타일 업데이트
+        document.querySelectorAll('.nav-tab-btn').forEach(function (el) {
+          const active = el.getAttribute('data-view-target') === viewId;
+          el.className = 'nav-tab-btn nav-view-trigger px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-colors ' + (
+            active
+              ? 'bg-un-navy text-white shadow-xs'
+              : 'text-slate-600 hover:text-un-navy hover:bg-slate-100'
+          );
+          if (active) el.setAttribute('aria-current', 'page');
+          else el.removeAttribute('aria-current');
+        });
+
+        // 모바일 메뉴 활성 스타일 업데이트
+        document.querySelectorAll('.mobile-nav-link').forEach(function (el) {
+          const active = el.getAttribute('data-view-target') === viewId;
+          el.className = 'mobile-nav-link nav-view-trigger block px-3 py-2.5 rounded-lg text-sm transition-colors ' + (
+            active
+              ? 'bg-sky-50 text-un-navy font-bold border border-sky-200'
+              : 'font-medium text-slate-700 hover:bg-slate-100'
+          );
+        });
+
+        // 모바일 메뉴 닫기
+        if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+          mobileMenu.classList.add('hidden');
+          if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        // URL 해시 동기화 (Supabase OAuth 토큰 해시는 건드리지 않음)
+        if (!opts || !opts.skipHash) {
+          try {
+            const curHash = window.location.hash || '';
+            if (curHash.indexOf('access_token=') === -1 && curHash.indexOf('error=') === -1) {
+              if (window.history && window.history.replaceState) {
+                window.history.replaceState(null, '', '#' + viewId);
+              }
+            }
+          } catch (e) {}
+        }
+
+        if (!opts || !opts.skipScroll) {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+      }
+
+      function initViewRouter() {
+        document.querySelectorAll('.nav-view-trigger').forEach(function (el) {
+          el.addEventListener('click', function (e) {
+            const target = el.getAttribute('data-view-target');
+            if (!target) return;
+            e.preventDefault();
+            switchView(target);
+          });
+        });
+
+        const scrollTopBtn = document.getElementById('scroll-top-btn');
+        if (scrollTopBtn) {
+          scrollTopBtn.addEventListener('click', function () {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+
+        window.addEventListener('hashchange', function () {
+          const raw = (window.location.hash || '').replace('#', '');
+          if (VALID_VIEWS.indexOf(raw) !== -1 && raw !== currentView) {
+            switchView(raw, { skipHash: true });
+          }
+        });
+
+        const initialHash = (window.location.hash || '').replace('#', '');
+        if (VALID_VIEWS.indexOf(initialHash) !== -1) {
+          switchView(initialHash, { skipHash: true, skipScroll: true });
+        } else {
+          switchView('home', { skipHash: true, skipScroll: true });
+        }
+      }
+
       // 초기 렌더링
       renderConfirmedCountries();
       renderFlow();
@@ -2592,6 +2777,7 @@
       renderTimer();
       loadChecklist();
       initSupabaseAuth();
+      initViewRouter();
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
       }
