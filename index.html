@@ -1034,6 +1034,53 @@
               <!-- JS로 렌더링 -->
             </div>
           </div>
+
+          <!-- 실시간 조항별 표결실 & 최종 채택 결의안 -->
+          <div id="vote-chamber" class="space-y-5 pt-4 border-t border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="inline-block text-xs font-bold tracking-wider uppercase text-emerald-600 mb-0.5">LIVE CLAUSE VOTING · MAJORITY 8 / 15</span>
+                <h3 class="font-extrabold text-un-navy text-lg sm:text-xl flex items-center gap-2">
+                  <i data-lucide="vote" class="w-5 h-5 text-un-blue"></i>
+                  <span>총회 상정 · 실시간 조항별 표결실</span>
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                  큰 조항(1., 2. ...)이 <strong>15개국 중 8개국 이상 찬성</strong>으로 통과하면 하위 세부 항목(a., b., c. ...)을 이어서 표결합니다. (4초마다 자동 갱신)
+                </p>
+              </div>
+              <button id="vote-refresh-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-un-navy text-xs font-semibold transition-colors">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>표결 새로고침</span>
+              </button>
+            </div>
+
+            <!-- 현재 진행 중인 LIVE 표결 카드 -->
+            <div id="active-vote-card" class="hidden">
+              <!-- JS로 렌더링 -->
+            </div>
+
+            <!-- 선택된 결의안의 조항별 표결 제어 & 결과 패널 -->
+            <div id="clause-voting-panel" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+              <div class="text-sm text-slate-500 text-center py-6">
+                위 제출된 결의안 목록에서 <strong>[조항별 표결 · 상정 관리]</strong> 버튼을 누르면 해당 결의안의 조항별 표결 현황이 여기에 표시됩니다.
+              </div>
+            </div>
+
+            <!-- 최종 채택 결의안 자동 완성 보드 -->
+            <div id="final-adopted-panel" class="hidden bg-emerald-50/70 rounded-2xl border-2 border-emerald-300 p-5 sm:p-6 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">FINAL ADOPTED RESOLUTION</span>
+                  <h4 id="final-adopted-title" class="font-extrabold text-un-navy text-base sm:text-lg">최종 채택 결의안 (통과 조항 자동 취합)</h4>
+                </div>
+                <button id="final-adopted-copy-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                  <span>최종 결의안 복사</span>
+                </button>
+              </div>
+              <div id="final-adopted-body" class="bg-white rounded-xl border border-emerald-200 p-4 sm:p-5 text-sm sm:text-base text-slate-800 leading-relaxed whitespace-pre-line"></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2291,6 +2338,11 @@
       let editingResId = null;
       let pendingResDeleteId = null;
       let viewingResText = '';
+      let voteSessionsCache = [];
+      let votesCache = [];
+      let selectedVoteResId = null;
+      let votePollTimer = null;
+      let finalAdoptedTextCache = '';
 
       function escapeHtml(str) {
         return String(str == null ? '' : str)
@@ -2424,6 +2476,10 @@
           speechesCache = [];
           resolutionsCache = [];
           consentsCache = [];
+          voteSessionsCache = [];
+          votesCache = [];
+          selectedVoteResId = null;
+          stopVotePolling();
           updateAuthUI();
           updateResolutionAuthUI();
           showToast('로그아웃되었습니다.');
@@ -2449,7 +2505,8 @@
           await loadCurrentMember();
           updateAuthUI();
           updateResolutionAuthUI();
-          await Promise.all([loadSpeeches(), loadResolutions()]);
+          await Promise.all([loadSpeeches(), loadResolutions(), loadVoteData()]);
+          syncVotePolling();
         } else {
           currentUser = null;
           currentMember = null;
@@ -3160,7 +3217,11 @@
           }
           resolutionsCache = resQ.data || [];
           consentsCache = (conQ && !conQ.error && conQ.data) ? conQ.data : [];
+          if (!selectedVoteResId && resolutionsCache.length > 0) {
+            selectedVoteResId = resolutionsCache[0].id;
+          }
           renderResolutions();
+          renderVoteChamber();
         } catch (e) {
           if (listEl) listEl.innerHTML = '<div class="text-center py-8 text-sm text-slate-500">서버 연결에 실패했습니다. 잠시 후 새로고침을 눌러주세요.</div>';
         }
@@ -3291,7 +3352,12 @@
                   '<h4 class="font-extrabold text-un-navy text-base sm:text-lg">' + escapeHtml(row.title) + '</h4>' +
                   '<div class="text-xs text-slate-500 mt-0.5">발의 작성: ' + escapeHtml(row.proposer_country) + ' (' + escapeHtml(row.author_name || row.author_email) + ') · ' + escapeHtml(formatKstDate(row.updated_at)) + '</div>' +
                 '</div>' +
-                '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">연합체 ' + totalCoalitionCount + '개국 확정</span>' +
+                '<div class="flex items-center gap-1.5 shrink-0">' +
+                  (invited.length > 0 && pendingOthers.length === 0
+                    ? '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-un-navy text-sky-200">✓ 전원 동의 완료</span>'
+                    : '') +
+                  '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">연합체 ' + totalCoalitionCount + '개국 확정</span>' +
+                '</div>' +
               '</div>' +
               '<div class="space-y-2">' +
                 '<div class="flex flex-wrap items-center gap-1.5">' + confirmedChips + '</div>' +
@@ -3300,6 +3366,7 @@
               consentActionHtml +
               '<p class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50 rounded-xl p-3.5 border border-slate-100">' + escapeHtml(shortPreview) + '</p>' +
               '<div class="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-slate-100">' +
+                '<button type="button" data-res-vote-id="' + escapeHtml(row.id) + '" class="res-vote-open-btn px-3.5 py-1.5 rounded-lg bg-un-blue hover:bg-sky-600 text-white text-xs font-bold transition-colors shadow-xs">조항별 표결 · 상정 관리</button>' +
                 '<button type="button" data-res-view-id="' + escapeHtml(row.id) + '" class="res-view-btn px-3.5 py-1.5 rounded-lg bg-un-slate hover:bg-sky-100 text-un-navy text-xs font-semibold transition-colors">결의안 전문 보기</button>' +
                 (canManage
                   ? '<button type="button" data-res-edit-id="' + escapeHtml(row.id) + '" class="res-edit-btn px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition-colors">수정</button>' +
@@ -3316,6 +3383,15 @@
             const cName = btn.getAttribute('data-consent-country');
             const isConsented = btn.getAttribute('data-consented') === '1';
             toggleCountryConsent(rId, cName, isConsented);
+          });
+        });
+
+        listEl.querySelectorAll('.res-vote-open-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectedVoteResId = btn.getAttribute('data-res-vote-id');
+            renderVoteChamber();
+            const ch = document.getElementById('vote-chamber');
+            if (ch) ch.scrollIntoView({ behavior: 'smooth' });
           });
         });
 
@@ -3394,6 +3470,416 @@
         }
       }
 
+
+      // ================================================================
+      // 총회 상정 · 조항별 실시간 표결실 (15개국 중 8개국 이상 찬성 통과)
+      // ================================================================
+      const VOTE_PASS_THRESHOLD = 8;
+
+      function isStaffOrAdmin() {
+        if (!currentUser) return false;
+        if (isAdminUser(currentUser)) return true;
+        return Boolean(currentMember && (currentMember.role === 'staff' || currentMember.role === 'admin'));
+      }
+
+      function stopVotePolling() {
+        if (votePollTimer) {
+          clearInterval(votePollTimer);
+          votePollTimer = null;
+        }
+      }
+
+      function syncVotePolling() {
+        stopVotePolling();
+        if (currentUser && currentView === 'rules') {
+          loadVoteData();
+          votePollTimer = setInterval(function () {
+            if (currentUser && currentView === 'rules') {
+              loadVoteData(true);
+            } else {
+              stopVotePolling();
+            }
+          }, 4000);
+        }
+      }
+
+      async function loadVoteData(silent) {
+        if (!sbClient || !currentUser) return;
+        try {
+          const [sRes, vRes] = await Promise.all([
+            sbClient.from('osmun_vote_sessions').select('*').order('updated_at', { ascending: false }),
+            sbClient.from('osmun_votes').select('*')
+          ]);
+          if (!sRes.error && sRes.data) voteSessionsCache = sRes.data;
+          if (!vRes.error && vRes.data) votesCache = vRes.data;
+
+          // 진행 중인 표결이 있으면 해당 결의안을 자동 선택
+          const openSess = voteSessionsCache.find(function (s) { return s.status === 'open'; });
+          if (openSess && !selectedVoteResId) {
+            selectedVoteResId = openSess.resolution_id;
+          }
+          renderVoteChamber();
+        } catch (e) {
+          if (!silent) showToast('표결 현황을 불러오지 못했습니다.');
+        }
+      }
+
+      async function openClauseVote(resolutionId, itemKey, clauseIndex, subIndex, itemLabel, itemText) {
+        if (!sbClient || !currentUser || !isStaffOrAdmin()) {
+          showToast('표결 열기는 의장단·사무국 또는 관리자만 가능합니다.');
+          return;
+        }
+        try {
+          // 다른 진행 중 표결이 열려 있으면 중복 혼선 방지 안내
+          const otherOpen = voteSessionsCache.find(function (s) { return s.status === 'open' && !(s.resolution_id === resolutionId && s.item_key === itemKey); });
+          if (otherOpen) {
+            showToast('현재 진행 중인 [' + otherOpen.item_label + '] 표결을 먼저 마감해 주세요.');
+            return;
+          }
+
+          const existing = voteSessionsCache.find(function (s) {
+            return s.resolution_id === resolutionId && s.item_key === itemKey;
+          });
+
+          if (existing) {
+            // 재표결: 기존 표 초기화 후 open으로 변경
+            await sbClient.from('osmun_votes').delete().eq('session_id', existing.id);
+            const res = await sbClient
+              .from('osmun_vote_sessions')
+              .update({ status: 'open', item_text: itemText, opened_by_email: currentUser.email })
+              .eq('id', existing.id);
+            if (res.error) { showToast('표결 열기 실패: ' + res.error.message); return; }
+          } else {
+            const res = await sbClient
+              .from('osmun_vote_sessions')
+              .insert([{
+                resolution_id: resolutionId,
+                item_key: itemKey,
+                clause_index: clauseIndex,
+                sub_index: subIndex,
+                item_label: itemLabel,
+                item_text: itemText,
+                status: 'open',
+                opened_by_email: currentUser.email
+              }]);
+            if (res.error) { showToast('표결 열기 실패: ' + res.error.message); return; }
+          }
+
+          selectedVoteResId = resolutionId;
+          showToast('[' + itemLabel + '] 실시간 표결이 시작되었습니다! 15개국 대표단은 투표해 주세요.');
+          await loadVoteData();
+        } catch (e) {
+          showToast('표결 시작 중 오류가 발생했습니다.');
+        }
+      }
+
+      async function closeClauseVote(sessionId) {
+        if (!sbClient || !currentUser || !isStaffOrAdmin()) return;
+        try {
+          const sVotes = votesCache.filter(function (v) { return v.session_id === sessionId; });
+          const yesCount = sVotes.filter(function (v) { return v.choice === 'yes'; }).length;
+          const finalStatus = yesCount >= VOTE_PASS_THRESHOLD ? 'passed' : 'rejected';
+
+          const res = await sbClient
+            .from('osmun_vote_sessions')
+            .update({ status: finalStatus })
+            .eq('id', sessionId);
+          if (res.error) {
+            showToast('표결 마감 실패: ' + res.error.message);
+            return;
+          }
+          showToast(
+            finalStatus === 'passed'
+              ? '표결 마감: 찬성 ' + yesCount + '개국으로 채택(통과)되었습니다!'
+              : '표결 마감: 찬성 ' + yesCount + '개국(기준 8개국 미만)으로 부결되었습니다.'
+          );
+          await loadVoteData();
+        } catch (e) {
+          showToast('표결 마감 중 오류가 발생했습니다.');
+        }
+      }
+
+      async function castCountryVote(sessionId, choice) {
+        if (!sbClient || !currentUser) return;
+        const myCountry = (currentMember && currentMember.role === 'delegate') ? currentMember.country : null;
+        if (!myCountry) {
+          showToast('투표는 등록된 15개국 대표 대사 계정으로만 가능합니다.');
+          return;
+        }
+        try {
+          const voterName = (currentMember && currentMember.name) || currentUser.email.split('@')[0];
+          const res = await sbClient
+            .from('osmun_votes')
+            .upsert([{
+              session_id: sessionId,
+              country: myCountry,
+              choice: choice,
+              voted_by_user_id: currentUser.id,
+              voted_by_email: currentUser.email,
+              voted_by_name: voterName
+            }], { onConflict: 'session_id,country' });
+
+          if (res.error) {
+            showToast('투표 저장 실패: ' + res.error.message);
+            return;
+          }
+          const choiceKo = choice === 'yes' ? '찬성' : (choice === 'no' ? '반대' : '기권');
+          showToast(myCountry + ' 대표로 [' + choiceKo + '] 투표가 반영되었습니다!');
+          await loadVoteData();
+        } catch (e) {
+          showToast('투표 전송 중 오류가 발생했습니다.');
+        }
+      }
+
+      function renderVoteChamber() {
+        const activeCard = document.getElementById('active-vote-card');
+        const panel = document.getElementById('clause-voting-panel');
+        const finalPanel = document.getElementById('final-adopted-panel');
+        const finalTitle = document.getElementById('final-adopted-title');
+        const finalBody = document.getElementById('final-adopted-body');
+        if (!panel) return;
+
+        const staffMode = isStaffOrAdmin();
+        const myCountry = (currentMember && currentMember.role === 'delegate') ? currentMember.country : null;
+
+        // 1) 진행 중인 LIVE 표결 카드 렌더링
+        const openSession = voteSessionsCache.find(function (s) { return s.status === 'open'; });
+        if (activeCard) {
+          if (!openSession) {
+            activeCard.classList.add('hidden');
+            activeCard.innerHTML = '';
+          } else {
+            const openRes = resolutionsCache.find(function (r) { return r.id === openSession.resolution_id; });
+            const sVotes = votesCache.filter(function (v) { return v.session_id === openSession.id; });
+            const voteByCountry = {};
+            sVotes.forEach(function (v) { voteByCountry[v.country] = v; });
+
+            const yesCnt = sVotes.filter(function (v) { return v.choice === 'yes'; }).length;
+            const noCnt = sVotes.filter(function (v) { return v.choice === 'no'; }).length;
+            const absCnt = sVotes.filter(function (v) { return v.choice === 'abstain'; }).length;
+            const waitCnt = Math.max(0, 15 - sVotes.length);
+            const myVote = myCountry ? voteByCountry[myCountry] : null;
+            const passNow = yesCnt >= VOTE_PASS_THRESHOLD;
+
+            const countryChips = ALL_COUNTRY_NAMES.map(function (c) {
+              const v = voteByCountry[c];
+              if (!v) {
+                return '<div class="px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-400 text-[11px] font-medium text-center truncate">' + escapeHtml(c) + ' · 대기</div>';
+              }
+              if (v.choice === 'yes') {
+                return '<div class="px-2 py-1.5 rounded-lg border border-emerald-300 bg-emerald-100 text-emerald-900 text-[11px] font-bold text-center truncate">' + escapeHtml(c) + ' · 찬성</div>';
+              }
+              if (v.choice === 'no') {
+                return '<div class="px-2 py-1.5 rounded-lg border border-rose-300 bg-rose-100 text-rose-900 text-[11px] font-bold text-center truncate">' + escapeHtml(c) + ' · 반대</div>';
+              }
+              return '<div class="px-2 py-1.5 rounded-lg border border-slate-300 bg-slate-200 text-slate-700 text-[11px] font-bold text-center truncate">' + escapeHtml(c) + ' · 기권</div>';
+            }).join('');
+
+            const delegateVoteButtons = myCountry
+              ? (
+                '<div class="rounded-xl bg-white border-2 border-un-blue/40 p-4 space-y-2.5">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">' +
+                    '<span class="font-bold text-un-navy">내 국가 투표: <span class="text-un-blue">' + escapeHtml(myCountry) + '</span> (1국가 1표)</span>' +
+                    (myVote
+                      ? '<span class="text-xs font-bold text-emerald-700">현재 선택: ' + (myVote.choice === 'yes' ? '찬성' : myVote.choice === 'no' ? '반대' : '기권') + ' (' + escapeHtml(myVote.voted_by_name || '') + ')</span>'
+                      : '<span class="text-xs text-amber-700 font-semibold">아직 투표하지 않았습니다</span>') +
+                  '</div>' +
+                  '<div class="grid grid-cols-3 gap-2.5">' +
+                    '<button type="button" data-cast-sid="' + escapeHtml(openSession.id) + '" data-choice="yes" class="live-vote-btn py-3 rounded-xl font-extrabold text-sm transition-all ' + (myVote && myVote.choice === 'yes' ? 'bg-emerald-600 text-white ring-2 ring-emerald-300 shadow-md' : 'bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-800 border border-emerald-300') + '">찬성 (YES)</button>' +
+                    '<button type="button" data-cast-sid="' + escapeHtml(openSession.id) + '" data-choice="no" class="live-vote-btn py-3 rounded-xl font-extrabold text-sm transition-all ' + (myVote && myVote.choice === 'no' ? 'bg-rose-600 text-white ring-2 ring-rose-300 shadow-md' : 'bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-800 border border-rose-300') + '">반대 (NO)</button>' +
+                    '<button type="button" data-cast-sid="' + escapeHtml(openSession.id) + '" data-choice="abstain" class="live-vote-btn py-3 rounded-xl font-extrabold text-sm transition-all ' + (myVote && myVote.choice === 'abstain' ? 'bg-slate-700 text-white ring-2 ring-slate-300 shadow-md' : 'bg-slate-100 hover:bg-slate-600 hover:text-white text-slate-700 border border-slate-300') + '">기권</button>' +
+                  '</div>' +
+                '</div>'
+              )
+              : '';
+
+            const staffCloseBar = staffMode
+              ? (
+                '<div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-sky-200">' +
+                  '<button type="button" data-close-sid="' + escapeHtml(openSession.id) + '" class="live-close-vote-btn px-5 py-2.5 rounded-xl bg-un-navy hover:bg-un-deep text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">표결 마감 및 결과 확정 (' + (passNow ? '현재 채택 기준 충족' : '현재 ' + yesCnt + '/8표') + ')</button>' +
+                '</div>'
+              )
+              : '';
+
+            activeCard.className = 'rounded-2xl border-2 border-un-blue bg-sky-50/70 p-5 sm:p-6 shadow-md space-y-4';
+            activeCard.innerHTML =
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold"><span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>표결 진행 중</span>' +
+                  '<span class="font-extrabold text-un-navy text-sm sm:text-base">' + escapeHtml(openSession.item_label) + '</span>' +
+                  (openRes ? '<span class="text-xs text-slate-500">· ' + escapeHtml(openRes.title) + '</span>' : '') +
+                '</div>' +
+                '<span class="text-xs font-bold px-2.5 py-1 rounded-full ' + (passNow ? 'bg-emerald-600 text-white' : 'bg-white text-un-navy border border-sky-200') + '">찬성 ' + yesCnt + ' / 15 (통과 기준 8)</span>' +
+              '</div>' +
+              '<div class="bg-white rounded-xl border border-sky-200 p-4 text-sm sm:text-base font-bold text-slate-900 leading-relaxed">' +
+                escapeHtml(openSession.item_text) +
+              '</div>' +
+              '<div class="grid grid-cols-4 gap-2 text-center">' +
+                '<div class="rounded-xl bg-emerald-100/80 p-2.5"><div class="text-[11px] font-semibold text-emerald-800">찬성</div><div class="text-xl font-extrabold text-emerald-900">' + yesCnt + '</div></div>' +
+                '<div class="rounded-xl bg-rose-100/80 p-2.5"><div class="text-[11px] font-semibold text-rose-800">반대</div><div class="text-xl font-extrabold text-rose-900">' + noCnt + '</div></div>' +
+                '<div class="rounded-xl bg-slate-200/80 p-2.5"><div class="text-[11px] font-semibold text-slate-700">기권</div><div class="text-xl font-extrabold text-slate-800">' + absCnt + '</div></div>' +
+                '<div class="rounded-xl bg-white border border-slate-200 p-2.5"><div class="text-[11px] font-semibold text-slate-500">미투표</div><div class="text-xl font-extrabold text-slate-600">' + waitCnt + '</div></div>' +
+              '</div>' +
+              delegateVoteButtons +
+              '<div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">' + countryChips + '</div>' +
+              staffCloseBar;
+
+            activeCard.querySelectorAll('.live-vote-btn').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                castCountryVote(btn.getAttribute('data-cast-sid'), btn.getAttribute('data-choice'));
+              });
+            });
+            activeCard.querySelectorAll('.live-close-vote-btn').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                closeClauseVote(btn.getAttribute('data-close-sid'));
+              });
+            });
+          }
+        }
+
+        // 2) 선택된 결의안의 조항별 표결 제어 & 결과 목록 렌더링
+        const targetRes = resolutionsCache.find(function (r) { return r.id === selectedVoteResId; }) || resolutionsCache[0] || null;
+        if (!targetRes) {
+          panel.innerHTML = '<div class="text-sm text-slate-500 text-center py-6">제출된 결의안이 등록되면 이곳에서 조항별 표결을 진행할 수 있습니다.</div>';
+          if (finalPanel) finalPanel.classList.add('hidden');
+          return;
+        }
+        selectedVoteResId = targetRes.id;
+
+        const resSessions = voteSessionsCache.filter(function (s) { return s.resolution_id === targetRes.id; });
+        const sessByKey = {};
+        resSessions.forEach(function (s) { sessByKey[s.item_key] = s; });
+
+        const clauses = Array.isArray(targetRes.clauses) ? targetRes.clauses : [];
+        const adoptedLines = [];
+
+        const clausesHtml = clauses.map(function (cl, cIdx) {
+          const mainKey = 'c' + cIdx;
+          const mainSess = sessByKey[mainKey] || null;
+          const mainVotes = mainSess ? votesCache.filter(function (v) { return v.session_id === mainSess.id; }) : [];
+          const mainYes = mainVotes.filter(function (v) { return v.choice === 'yes'; }).length;
+          const mainNo = mainVotes.filter(function (v) { return v.choice === 'no'; }).length;
+          const mainAbs = mainVotes.filter(function (v) { return v.choice === 'abstain'; }).length;
+
+          const mainStatus = mainSess ? mainSess.status : 'pending';
+          const mainLabel = '조항 ' + (cIdx + 1);
+          const mainText = (cIdx + 1) + '. ' + (cl.main || '');
+
+          const statusPill = function (st, y, n, a) {
+            if (st === 'open') return '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white">표결 중</span>';
+            if (st === 'passed') return '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">✓ 채택 (찬성 ' + y + ' · 반대 ' + n + ' · 기권 ' + a + ')</span>';
+            if (st === 'rejected') return '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">✕ 부결 (찬성 ' + y + ' · 반대 ' + n + ' · 기권 ' + a + ')</span>';
+            return '<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500">표결 대기</span>';
+          };
+
+          const subs = Array.isArray(cl.subs) ? cl.subs : [];
+          const adoptedSubLines = [];
+
+          const subsHtml = subs.map(function (subText, sIdx) {
+            const letter = subLabel(sIdx);
+            const subKey = 'c' + cIdx + '_s' + sIdx;
+            const subSess = sessByKey[subKey] || null;
+            const subVotes = subSess ? votesCache.filter(function (v) { return v.session_id === subSess.id; }) : [];
+            const subYes = subVotes.filter(function (v) { return v.choice === 'yes'; }).length;
+            const subNo = subVotes.filter(function (v) { return v.choice === 'no'; }).length;
+            const subAbs = subVotes.filter(function (v) { return v.choice === 'abstain'; }).length;
+            const subStatus = subSess ? subSess.status : 'pending';
+            const subFullLabel = '조항 ' + (cIdx + 1) + '-' + letter;
+            const subFullText = letter + '. ' + subText;
+
+            if (mainStatus === 'passed' && subStatus === 'passed') {
+              adoptedSubLines.push('   ' + subFullText);
+            }
+
+            let rightControl = '';
+            if (mainStatus === 'rejected') {
+              rightControl = '<span class="text-[11px] text-slate-400">상위 조항 부결로 제외</span>';
+            } else if (mainStatus !== 'passed') {
+              rightControl = '<span class="text-[11px] text-slate-400">' + mainLabel + ' 통과 후 표결</span>';
+            } else {
+              rightControl = statusPill(subStatus, subYes, subNo, subAbs) +
+                (staffMode && subStatus !== 'open'
+                  ? ' <button type="button" data-open-vote="1" data-rid="' + escapeHtml(targetRes.id) + '" data-ikey="' + subKey + '" data-cidx="' + cIdx + '" data-sidx="' + sIdx + '" data-ilabel="' + escapeHtml(subFullLabel) + '" data-itext="' + escapeHtml(subFullText) + '" class="open-clause-vote-btn px-2.5 py-1 rounded-lg bg-un-blue hover:bg-sky-600 text-white text-[11px] font-bold transition-colors">' + (subStatus === 'pending' ? '표결 열기' : '재표결') + '</button>'
+                  : '');
+            }
+
+            return (
+              '<div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border ' +
+                (mainStatus === 'rejected' ? 'bg-slate-50 border-slate-100 opacity-50 line-through' : (subStatus === 'passed' ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-slate-200')) + '">' +
+                '<div class="text-xs sm:text-sm text-slate-800 flex-1 min-w-[200px]"><strong class="text-un-blue mr-1">' + letter + '.</strong>' + escapeHtml(subText) + '</div>' +
+                '<div class="flex items-center gap-1.5 shrink-0">' + rightControl + '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+          if (mainStatus === 'passed') {
+            adoptedLines.push([mainText].concat(adoptedSubLines).join('\n'));
+          }
+
+          return (
+            '<div class="rounded-2xl border ' + (mainStatus === 'passed' ? 'border-emerald-300 bg-emerald-50/30' : (mainStatus === 'rejected' ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200 bg-slate-50/70')) + ' p-4 space-y-3">' +
+              '<div class="flex flex-wrap items-start justify-between gap-2">' +
+                '<div class="text-sm sm:text-base font-bold text-un-navy flex-1 min-w-[220px]">' + escapeHtml(mainText) + '</div>' +
+                '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' +
+                  statusPill(mainStatus, mainYes, mainNo, mainAbs) +
+                  (staffMode && mainStatus !== 'open'
+                    ? '<button type="button" data-open-vote="1" data-rid="' + escapeHtml(targetRes.id) + '" data-ikey="' + mainKey + '" data-cidx="' + cIdx + '" data-sidx="" data-ilabel="' + escapeHtml(mainLabel) + '" data-itext="' + escapeHtml(mainText) + '" class="open-clause-vote-btn px-3 py-1 rounded-lg bg-un-navy hover:bg-un-deep text-white text-xs font-bold transition-colors">' + (mainStatus === 'pending' ? mainLabel + ' 표결 열기' : '재표결') + '</button>'
+                    : '') +
+                '</div>' +
+              '</div>' +
+              (subs.length > 0 ? '<div class="pl-2 sm:pl-5 space-y-2">' + subsHtml + '</div>' : '') +
+            '</div>'
+          );
+        }).join('');
+
+        panel.innerHTML =
+          '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">' +
+            '<div>' +
+              '<div class="text-xs font-bold text-un-blue">상정 결의안</div>' +
+              '<h4 class="font-extrabold text-un-navy text-base sm:text-lg">' + escapeHtml(targetRes.title) + '</h4>' +
+            '</div>' +
+            '<span class="text-xs text-slate-500">발의국: <strong class="text-un-navy">' + escapeHtml(targetRes.proposer_country) + '</strong></span>' +
+          '</div>' +
+          '<div class="space-y-4">' + clausesHtml + '</div>';
+
+        panel.querySelectorAll('.open-clause-vote-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const sIdxRaw = btn.getAttribute('data-sidx');
+            openClauseVote(
+              btn.getAttribute('data-rid'),
+              btn.getAttribute('data-ikey'),
+              Number(btn.getAttribute('data-cidx')),
+              sIdxRaw === '' ? null : Number(sIdxRaw),
+              btn.getAttribute('data-ilabel'),
+              btn.getAttribute('data-itext')
+            );
+          });
+        });
+
+        // 3) 최종 채택 결의안 자동 완성 보드 업데이트
+        if (finalPanel && finalTitle && finalBody) {
+          if (adoptedLines.length > 0) {
+            const rowConsents = consentsCache.filter(function (c) { return c.resolution_id === targetRes.id; });
+            const confirmedNames = [targetRes.proposer_country].concat(
+              (targetRes.invited_countries || []).filter(function (c) {
+                return rowConsents.some(function (x) { return x.country === c; });
+              })
+            );
+            finalAdoptedTextCache =
+              '[제6회 OSMUN 최종 채택 결의안]\n' +
+              '제목 : ' + (targetRes.title || '') + '\n' +
+              '연합체(발의·동의국) : ' + confirmedNames.join(', ') + '\n\n' +
+              adoptedLines.join('\n\n');
+            finalTitle.textContent = targetRes.title + ' — 최종 채택 조항 (' + adoptedLines.length + '개 조항 통과)';
+            finalBody.textContent = finalAdoptedTextCache;
+            finalPanel.classList.remove('hidden');
+          } else {
+            finalAdoptedTextCache = '';
+            finalPanel.classList.add('hidden');
+          }
+        }
+      }
+
       function bindResolutionEvents() {
         renderResolutionClauses();
         const addClauseBtn = document.getElementById('res-add-clause-btn');
@@ -3407,7 +3893,24 @@
         if (resLoginBtn) resLoginBtn.addEventListener('click', signInWithOsang);
 
         const resRefreshBtn = document.getElementById('res-refresh-btn');
-        if (resRefreshBtn) resRefreshBtn.addEventListener('click', loadResolutions);
+        if (resRefreshBtn) resRefreshBtn.addEventListener('click', function () { loadResolutions(); loadVoteData(); });
+
+        const voteRefreshBtn = document.getElementById('vote-refresh-btn');
+        if (voteRefreshBtn) voteRefreshBtn.addEventListener('click', function () { loadVoteData(false); showToast('표결 현황을 새로고침했습니다.'); });
+
+        const finalCopyBtn = document.getElementById('final-adopted-copy-btn');
+        if (finalCopyBtn) {
+          finalCopyBtn.addEventListener('click', function () {
+            if (!finalAdoptedTextCache) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(finalAdoptedTextCache).then(function () {
+                showToast('최종 채택 결의안이 클립보드에 복사되었습니다!');
+              }).catch(function () { fallbackCopy(finalAdoptedTextCache); });
+            } else {
+              fallbackCopy(finalAdoptedTextCache);
+            }
+          });
+        }
 
         const resSubmitBtn = document.getElementById('res-submit-btn');
         if (resSubmitBtn) resSubmitBtn.addEventListener('click', submitResolution);
@@ -3550,6 +4053,9 @@
 
         if (prevView === 'flow' && viewId !== 'flow') {
           stopSimAuto();
+        }
+        if (typeof syncVotePolling === 'function') {
+          syncVotePolling();
         }
 
         const heroEl = document.getElementById('top');
