@@ -1054,6 +1054,36 @@
               </button>
             </div>
 
+            <!-- 사무국·관리자 전용 모의 투표 테스트 모드 바 (대사단에게는 비노출) -->
+            <div id="staff-test-bar" class="hidden rounded-2xl border border-amber-300 bg-amber-50/90 p-4 shadow-xs space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-200 text-amber-900 text-[11px] font-extrabold">연습용</span>
+                  <span class="font-bold text-amber-950 text-xs sm:text-sm">사무국 모의 투표 테스트 모드</span>
+                  <span id="staff-test-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">OFF (본 총회 모드)</span>
+                </div>
+                <button id="staff-test-toggle-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors shadow-xs">
+                  테스트 모드 켜기
+                </button>
+              </div>
+              <div id="staff-test-controls" class="hidden pt-2 border-t border-amber-200 flex flex-wrap items-center gap-3 text-xs">
+                <label class="flex items-center gap-1.5 font-semibold text-amber-950">
+                  <span>가상 투표 국가:</span>
+                  <select id="staff-test-country" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-slate-800 font-bold text-xs">
+                  </select>
+                </label>
+                <label class="flex items-center gap-1.5 font-semibold text-amber-950">
+                  <span>가결 기준(찬성):</span>
+                  <select id="staff-test-threshold" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-slate-800 font-bold text-xs">
+                    <option value="2">2표 이상 (3인 테스트용)</option>
+                    <option value="3">3표 이상 (4~5인 테스트용)</option>
+                    <option value="8">8표 이상 (본 총회 기준)</option>
+                  </select>
+                </label>
+                <span class="text-[11px] text-amber-800">※ 각 사무국원이 서로 다른 국가를 선택해 투표할 수 있습니다. 본 총회 때는 모드를 꺼 두세요.</span>
+              </div>
+            </div>
+
             <!-- 현재 진행 중인 LIVE 표결 카드 -->
             <div id="active-vote-card" class="hidden">
               <!-- JS로 렌더링 -->
@@ -2343,6 +2373,9 @@
       let selectedVoteResId = null;
       let votePollTimer = null;
       let finalAdoptedTextCache = '';
+      let staffTestMode = localStorage.getItem('osmun_staff_test_mode') === '1';
+      let staffTestCountry = localStorage.getItem('osmun_staff_test_country') || '대한민국';
+      let staffTestThreshold = parseInt(localStorage.getItem('osmun_staff_test_threshold') || '2', 10) || 2;
 
       function escapeHtml(str) {
         return String(str == null ? '' : str)
@@ -3482,6 +3515,72 @@
         return Boolean(currentMember && (currentMember.role === 'staff' || currentMember.role === 'admin'));
       }
 
+      function getEffectiveVotingCountry() {
+        if (currentMember && currentMember.role === 'delegate') {
+          return currentMember.country;
+        }
+        if (staffTestMode && isStaffOrAdmin()) {
+          return staffTestCountry || '대한민국';
+        }
+        return null;
+      }
+
+      function getEffectivePassThreshold() {
+        if (staffTestMode && isStaffOrAdmin()) {
+          return staffTestThreshold;
+        }
+        return VOTE_PASS_THRESHOLD;
+      }
+
+      function syncStaffTestBarUI() {
+        const bar = document.getElementById('staff-test-bar');
+        const badge = document.getElementById('staff-test-badge');
+        const toggleBtn = document.getElementById('staff-test-toggle-btn');
+        const controls = document.getElementById('staff-test-controls');
+        const countrySel = document.getElementById('staff-test-country');
+        const threshSel = document.getElementById('staff-test-threshold');
+        if (!bar) return;
+
+        if (!isStaffOrAdmin()) {
+          bar.classList.add('hidden');
+          return;
+        }
+        bar.classList.remove('hidden');
+
+        if (countrySel && countrySel.options.length === 0) {
+          ALL_COUNTRY_NAMES.forEach(function (c) {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            countrySel.appendChild(opt);
+          });
+        }
+        if (countrySel) countrySel.value = staffTestCountry;
+        if (threshSel) threshSel.value = String(staffTestThreshold);
+
+        if (staffTestMode) {
+          if (badge) {
+            badge.textContent = 'ON · ' + staffTestCountry + ' (' + staffTestThreshold + '표 가결)';
+            badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-600 text-white';
+          }
+          if (toggleBtn) {
+            toggleBtn.textContent = '테스트 모드 끄기';
+            toggleBtn.className = 'px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold transition-colors shadow-xs';
+          }
+          if (controls) controls.classList.remove('hidden');
+        } else {
+          if (badge) {
+            badge.textContent = 'OFF (본 총회 모드 · 8/15표)';
+            badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+          }
+          if (toggleBtn) {
+            toggleBtn.textContent = '테스트 모드 켜기';
+            toggleBtn.className = 'px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors shadow-xs';
+          }
+          if (controls) controls.classList.add('hidden');
+        }
+      }
+
       function stopVotePolling() {
         if (votePollTimer) {
           clearInterval(votePollTimer);
@@ -3578,7 +3677,8 @@
         try {
           const sVotes = votesCache.filter(function (v) { return v.session_id === sessionId; });
           const yesCount = sVotes.filter(function (v) { return v.choice === 'yes'; }).length;
-          const finalStatus = yesCount >= VOTE_PASS_THRESHOLD ? 'passed' : 'rejected';
+          const passThreshold = getEffectivePassThreshold();
+          const finalStatus = yesCount >= passThreshold ? 'passed' : 'rejected';
 
           const res = await sbClient
             .from('osmun_vote_sessions')
@@ -3591,7 +3691,7 @@
           showToast(
             finalStatus === 'passed'
               ? '표결 마감: 찬성 ' + yesCount + '개국으로 채택(통과)되었습니다!'
-              : '표결 마감: 찬성 ' + yesCount + '개국(기준 8개국 미만)으로 부결되었습니다.'
+              : '표결 마감: 찬성 ' + yesCount + '개국(기준 ' + passThreshold + '개국 미만)으로 부결되었습니다.'
           );
           await loadVoteData();
         } catch (e) {
@@ -3601,9 +3701,9 @@
 
       async function castCountryVote(sessionId, choice) {
         if (!sbClient || !currentUser) return;
-        const myCountry = (currentMember && currentMember.role === 'delegate') ? currentMember.country : null;
+        const myCountry = getEffectiveVotingCountry();
         if (!myCountry) {
-          showToast('투표는 등록된 15개국 대표 대사 계정으로만 가능합니다.');
+          showToast('투표는 등록된 15개국 대표 대사 계정으로만 가능합니다. (사무국은 모의 테스트 모드를 켜 주세요)');
           return;
         }
         try {
@@ -3639,8 +3739,11 @@
         const finalBody = document.getElementById('final-adopted-body');
         if (!panel) return;
 
+        syncStaffTestBarUI();
         const staffMode = isStaffOrAdmin();
-        const myCountry = (currentMember && currentMember.role === 'delegate') ? currentMember.country : null;
+        const myCountry = getEffectiveVotingCountry();
+        const passThreshold = getEffectivePassThreshold();
+        const isTestVoting = staffTestMode && staffMode && !(currentMember && currentMember.role === 'delegate');
 
         // 1) 진행 중인 LIVE 표결 카드 렌더링
         const openSession = voteSessionsCache.find(function (s) { return s.status === 'open'; });
@@ -3659,7 +3762,7 @@
             const absCnt = sVotes.filter(function (v) { return v.choice === 'abstain'; }).length;
             const waitCnt = Math.max(0, 15 - sVotes.length);
             const myVote = myCountry ? voteByCountry[myCountry] : null;
-            const passNow = yesCnt >= VOTE_PASS_THRESHOLD;
+            const passNow = yesCnt >= passThreshold;
 
             const countryChips = ALL_COUNTRY_NAMES.map(function (c) {
               const v = voteByCountry[c];
@@ -3679,7 +3782,7 @@
               ? (
                 '<div class="rounded-xl bg-white border-2 border-un-blue/40 p-4 space-y-2.5">' +
                   '<div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">' +
-                    '<span class="font-bold text-un-navy">내 국가 투표: <span class="text-un-blue">' + escapeHtml(myCountry) + '</span> (1국가 1표)</span>' +
+                    '<span class="font-bold text-un-navy">' + (isTestVoting ? '[테스트] 가상 국가 투표: ' : '내 국가 투표: ') + '<span class="text-un-blue">' + escapeHtml(myCountry) + '</span> (1국가 1표)</span>' +
                     (myVote
                       ? '<span class="text-xs font-bold text-emerald-700">현재 선택: ' + (myVote.choice === 'yes' ? '찬성' : myVote.choice === 'no' ? '반대' : '기권') + ' (' + escapeHtml(myVote.voted_by_name || '') + ')</span>'
                       : '<span class="text-xs text-amber-700 font-semibold">아직 투표하지 않았습니다</span>') +
@@ -3696,7 +3799,7 @@
             const staffCloseBar = staffMode
               ? (
                 '<div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-sky-200">' +
-                  '<button type="button" data-close-sid="' + escapeHtml(openSession.id) + '" class="live-close-vote-btn px-5 py-2.5 rounded-xl bg-un-navy hover:bg-un-deep text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">표결 마감 및 결과 확정 (' + (passNow ? '현재 채택 기준 충족' : '현재 ' + yesCnt + '/8표') + ')</button>' +
+                  '<button type="button" data-close-sid="' + escapeHtml(openSession.id) + '" class="live-close-vote-btn px-5 py-2.5 rounded-xl bg-un-navy hover:bg-un-deep text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">표결 마감 및 결과 확정 (' + (passNow ? '현재 채택 기준 충족' : '현재 ' + yesCnt + '/' + passThreshold + '표') + ')</button>' +
                 '</div>'
               )
               : '';
@@ -3709,7 +3812,7 @@
                   '<span class="font-extrabold text-un-navy text-sm sm:text-base">' + escapeHtml(openSession.item_label) + '</span>' +
                   (openRes ? '<span class="text-xs text-slate-500">· ' + escapeHtml(openRes.title) + '</span>' : '') +
                 '</div>' +
-                '<span class="text-xs font-bold px-2.5 py-1 rounded-full ' + (passNow ? 'bg-emerald-600 text-white' : 'bg-white text-un-navy border border-sky-200') + '">찬성 ' + yesCnt + ' / 15 (통과 기준 8)</span>' +
+                '<span class="text-xs font-bold px-2.5 py-1 rounded-full ' + (passNow ? 'bg-emerald-600 text-white' : 'bg-white text-un-navy border border-sky-200') + '">찬성 ' + yesCnt + ' / 15 (통과 기준 ' + passThreshold + (staffTestMode && staffMode ? '·테스트' : '') + ')</span>' +
               '</div>' +
               '<div class="bg-white rounded-xl border border-sky-200 p-4 text-sm sm:text-base font-bold text-slate-900 leading-relaxed">' +
                 escapeHtml(openSession.item_text) +
@@ -3894,6 +3997,35 @@
 
         const resRefreshBtn = document.getElementById('res-refresh-btn');
         if (resRefreshBtn) resRefreshBtn.addEventListener('click', function () { loadResolutions(); loadVoteData(); });
+
+        const testToggleBtn = document.getElementById('staff-test-toggle-btn');
+        if (testToggleBtn) {
+          testToggleBtn.addEventListener('click', function () {
+            staffTestMode = !staffTestMode;
+            localStorage.setItem('osmun_staff_test_mode', staffTestMode ? '1' : '0');
+            syncStaffTestBarUI();
+            renderVoteChamber();
+            showToast(staffTestMode ? '사무국 모의 투표 테스트 모드를 켰습니다.' : '본 총회 모드(15개국 중 8표 가결)로 돌아왔습니다.');
+          });
+        }
+        const testCountrySel = document.getElementById('staff-test-country');
+        if (testCountrySel) {
+          testCountrySel.addEventListener('change', function () {
+            staffTestCountry = testCountrySel.value;
+            localStorage.setItem('osmun_staff_test_country', staffTestCountry);
+            syncStaffTestBarUI();
+            renderVoteChamber();
+          });
+        }
+        const testThreshSel = document.getElementById('staff-test-threshold');
+        if (testThreshSel) {
+          testThreshSel.addEventListener('change', function () {
+            staffTestThreshold = parseInt(testThreshSel.value, 10) || 2;
+            localStorage.setItem('osmun_staff_test_threshold', String(staffTestThreshold));
+            syncStaffTestBarUI();
+            renderVoteChamber();
+          });
+        }
 
         const voteRefreshBtn = document.getElementById('vote-refresh-btn');
         if (voteRefreshBtn) voteRefreshBtn.addEventListener('click', function () { loadVoteData(false); showToast('표결 현황을 새로고침했습니다.'); });
